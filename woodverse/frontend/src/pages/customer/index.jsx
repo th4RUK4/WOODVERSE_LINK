@@ -11,3 +11,4 @@ export { ForgotPasswordPage } from "./ForgotPasswordPage";
 export { ProfilePage } from "./ProfilePage";
 export { SellerPage } from "./SellerPage";
 export { FeaturesPage } from "./FeaturesPage";
+export { DocsPage } from "./DocsPage";

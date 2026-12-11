@@ -152,6 +152,21 @@ describe("App Integration", () => {
     expect(screen.getByText("Build better woodcraft, together.")).toBeInTheDocument();
   });
 
+  it.each(["/", "/shop"])("opens the public Docs page from %s", async (path) => {
+    window.history.pushState({}, "Test page", path);
+    render(
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    );
+    if (path === "/") await userEvent.click(screen.getByRole("button", { name: "Toggle navigation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Docs" }));
+
+    expect(window.location.pathname).toBe("/docs");
+    expect(screen.getByRole("heading", { level: 1, name: "About WoodVerse" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Docs" })).toHaveAttribute("aria-current", "page");
+  });
+
   it("renders shop page", async () => {
     window.history.pushState({}, "Test page", "/shop");
     render(

@@ -39,6 +39,7 @@ export const VendorWarehousesPage = lazyPage(vendorPages, "VendorWarehousesPage"
 export const routeMap = {
   "/": "home",
   "/features": "features",
+  "/docs": "docs",
   "/shop": "shop",
   "/furniture": "furniture",
   "/wooden-gifts": "gifts",

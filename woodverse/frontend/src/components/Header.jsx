@@ -7,22 +7,24 @@ export const headerLinks = [
   ["Furniture", "/furniture"],
   ["Wooden gifts", "/wooden-gifts"],
   ["Features", "/features"],
+  ["Docs", "/docs"],
 ];
 
 export function Header({ path, theme, onToggleTheme, cartCount, isLoggedIn, onLogout }) {
   return (
-    <header className="sticky top-0 z-30 grid min-h-14 grid-cols-[auto_minmax(0,1fr)_minmax(180px,420px)_auto] items-center gap-5 border-b border-black/5 bg-paper/90 px-4 backdrop-blur dark:border-white/10 dark:bg-[#191d1c]/95 sm:px-6 lg:gap-7 lg:px-10 xl:px-12 max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:gap-x-5">
+    <header className="sticky top-0 z-30 grid min-h-14 grid-cols-[auto_minmax(max-content,1fr)_minmax(180px,420px)_auto] items-center gap-5 border-b border-black/5 bg-paper/90 px-4 backdrop-blur dark:border-white/10 dark:bg-[#191d1c]/95 sm:px-6 lg:px-10 xl:gap-7 xl:px-12 max-lg:grid-cols-[minmax(0,1fr)_auto]">
       <button onClick={() => navigate("/")} className="min-w-0 text-left text-forest dark:text-emerald-200">
         <BrandLogo imageClassName="h-8 w-8" textClassName="text-[17px] text-forest dark:text-emerald-200" />
       </button>
 
-      <nav className="flex items-center justify-center gap-7 justify-self-center whitespace-nowrap text-[15px] text-slate-600 dark:text-stone-300 max-lg:order-3 max-lg:col-span-2 max-lg:w-full max-lg:justify-start max-lg:overflow-x-auto max-sm:gap-5">
+      <nav className="flex items-center justify-center gap-4 justify-self-center whitespace-nowrap text-[15px] text-slate-600 dark:text-stone-300 xl:gap-7 max-lg:order-3 max-lg:col-span-2 max-lg:w-full max-lg:justify-start max-lg:overflow-x-auto max-sm:gap-3">
         {headerLinks.map(([label, href]) => {
           const active = href === "/" ? path === "/" : path.startsWith(href);
           return (
             <button
               key={href}
               onClick={() => navigate(href)}
+              aria-current={active ? "page" : undefined}
               className={`relative py-3 ${active ? "text-forest dark:text-emerald-200 after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:bg-forest" : ""}`}
             >
               {label}

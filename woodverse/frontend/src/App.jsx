@@ -40,6 +40,7 @@ import {
   CategoryPage,
   ChatbotPage,
   DeliveryPage,
+  DocsPage,
   FeaturesPage,
   ForgotPasswordPage,
   HomePage,
@@ -164,6 +165,7 @@ export default function App() {
       <Suspense fallback={<RouteLoading standalone={isStandalonePage} />}>
         {page === "home" && <HomePage addToCart={(item) => addToCart(item, setCart)} />}
         {page === "features" && <FeaturesPage />}
+        {page === "docs" && <DocsPage />}
         {page === "shop" && <CatalogPage title="Explore All WoodVerse Collections" subtitle="Browse furniture, wooden gifts, and timber products from verified Sri Lankan vendors." items={catalogProducts} addToCart={(item) => addToCart(item, setCart)} />}
         {page === "furniture" && <CategoryPage type="furniture" items={catalogProducts} addToCart={(item) => addToCart(item, setCart)} />}
         {page === "gifts" && <CategoryPage type="gift" items={catalogProducts} addToCart={(item) => addToCart(item, setCart)} />}

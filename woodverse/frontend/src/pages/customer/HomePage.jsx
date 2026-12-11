@@ -68,6 +68,7 @@ export function HomePage({ addToCart }) {
     ["Pricing", "#pricing"],
     ["FAQ", "#faq"],
     ["Contact", "#contact"],
+    ["Docs", "/docs"],
   ];
 
   return (
@@ -79,7 +80,7 @@ export function HomePage({ addToCart }) {
             <span><strong className="block text-lg font-extrabold tracking-wide">WoodVerse</strong><small className="block text-xs text-emerald-100/70">Craft. Connect. Grow.</small></span>
           </button>
           <div className={`${mobileMenuOpen ? "absolute left-4 right-4 top-[76px] grid rounded-xl border border-white/10 bg-[#102f27] p-4 shadow-2xl" : "hidden"} items-center gap-1 lg:static lg:flex lg:bg-transparent lg:p-0 lg:shadow-none`}>
-            {homeLinks.map(([item, target]) => <button key={item} onClick={() => target.startsWith("#") ? scrollTo(target) : navigate(target)} className="rounded-lg px-3 py-2 text-left text-sm font-bold text-emerald-50/80 transition hover:bg-white/10 hover:text-white">{item}</button>)}
+            {homeLinks.map(([item, target]) => <button key={item} onClick={() => target.startsWith("#") ? scrollTo(target) : navigate(target)} className="rounded-lg px-3 py-2 text-left text-sm font-bold text-emerald-50/80 transition hover:bg-white/10 hover:text-white lg:px-2 xl:px-3">{item}</button>)}
             <div className="mt-3 grid gap-2 border-t border-white/10 pt-3 lg:ml-3 lg:mt-0 lg:flex lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
               <button onClick={() => navigate("/login")} className="rounded-lg px-4 py-2 text-sm font-extrabold text-white hover:bg-white/10">Login</button>
               <button onClick={() => navigate("/login")} className="rounded-lg bg-[#d8a36b] px-4 py-2 text-sm font-extrabold text-[#17231f] shadow-md transition hover:bg-[#e4b57e]">Get it free</button>
