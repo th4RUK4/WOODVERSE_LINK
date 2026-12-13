@@ -41,6 +41,16 @@ import { vendors, products, categories } from "../../data/catalog";
 
 const featuredProducts = products.filter((product) => product.stockType !== "out").slice(0, 6);
 
+const traditionalTools = [
+  ["Adze", "වෑය", "wēya", "Its blade sits across the handle and shaves wood from beams and other large pieces of timber."],
+  ["Axe", "පොරව", "porawa", "Used to chop, split, and roughly shape timber."],
+  ["Hand saw", "අත් කියත", "ath kiyatha", "Cuts boards and beams to size."],
+  ["Wood chisel", "නියන", "niyana", "Cuts slots for joints and shapes carved details."],
+  ["Hand plane", "යත්ත", "yaththa", "Removes thin shavings to flatten board faces and straighten edges."],
+  ["Hand drill", "අත් බුරුමය", "ath burumaya", "Bores holes for wooden pegs and other fastenings."],
+  ["Wooden mallet", "ලී මිටිය", "lī mitiya", "Taps chisels and seats wooden joints."],
+];
+
 export function HomePage({ addToCart }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activePreview, setActivePreview] = useState(0);
@@ -223,9 +233,14 @@ export function HomePage({ addToCart }) {
             <p className="mt-4 text-lg leading-relaxed text-muted">
               We are building the operating layer for modern woodcraft. Customers discover honest products, vendors get the tools to fulfill and manufacture confidently, and suppliers know exactly where materials are needed.
             </p>
-            <button onClick={() => navigate("/shop")} className="mt-8 inline-flex h-10 items-center gap-2 rounded-md bg-brand-400 px-5 font-medium text-slate-900 hover:bg-brand-300 transition-colors">
-              Explore the marketplace <ArrowRight className="h-4 w-4 shrink-0" />
-            </button>
+            <div className="mt-8 flex flex-wrap items-center gap-5">
+              <button onClick={() => navigate("/shop")} className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-400 px-5 font-medium text-slate-900 hover:bg-brand-300 transition-colors">
+                Explore the marketplace <ArrowRight className="h-4 w-4 shrink-0" />
+              </button>
+              <a href="#traditional-tools" className="font-medium text-brand-400 underline underline-offset-4">
+                Explore traditional tools
+              </a>
+            </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <article className="rounded-xl border border-line/30 bg-paper p-5 shadow-sm dark:bg-slate-900/50">
@@ -240,6 +255,24 @@ export function HomePage({ addToCart }) {
             </article>
           </div>
         </div>
+      </section>
+
+      <section id="traditional-tools" className="page-shell py-12 border-y border-line/30 bg-brand-400/5 dark:bg-brand-400/10" aria-labelledby="traditional-tools-heading">
+        <SectionHeading id="traditional-tools-heading" title="Traditional Sri Lankan Woodworking Tools" subtitle="Hand tools used to make doors, window frames, furniture, and carved pillars." />
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {traditionalTools.map(([name, sinhala, romanization, description]) => (
+            <li key={name} className="rounded-xl border border-line/30 bg-paper p-5 shadow-sm dark:bg-slate-900/50">
+              <h3 className="text-lg font-medium">{name}</h3>
+              <p className="mt-1 text-sm font-medium text-brand-400">
+                <span lang="si">{sinhala}</span> ({romanization})
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-muted">{description}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 max-w-2xl text-sm leading-relaxed text-muted">
+          The carved timber pillars and brackets at Embekke Devalaya near Kandy show the detail of historic Sri Lankan woodcarving.
+        </p>
       </section>
 
       <section id="services" className="page-shell py-12 border-y border-line/30 bg-paper dark:bg-slate-950/50" aria-labelledby="services-heading">
