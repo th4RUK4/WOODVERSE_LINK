@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   AlertTriangle,
   Clock3,
@@ -28,7 +28,7 @@ export function AdminOrdersPage({ orders, onCreate, onUpdate, onMessage }) {
   const completedCount = orders.filter((order) => order.status === "Completed").length;
 
   return (
-    <section className="grid gap-6">
+    <section className="grid gap-4">
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
         <div>
           <h2 className="text-2xl font-extrabold text-[#104d3f]">Orders</h2>
@@ -98,7 +98,7 @@ export function AdminOrdersPage({ orders, onCreate, onUpdate, onMessage }) {
               ))}
             </tbody>
           </table>
-          {filteredOrders.length === 0 && <p className="p-5 text-sm font-semibold text-[#66716b]">No orders match this filter.</p>}
+          {filteredOrders.length === 0 && <p className="p-3 text-sm font-semibold text-[#66716b]">No orders match this filter.</p>}
         </div>
       </section>
 
@@ -108,3 +108,4 @@ export function AdminOrdersPage({ orders, onCreate, onUpdate, onMessage }) {
     </section>
   );
 }
+

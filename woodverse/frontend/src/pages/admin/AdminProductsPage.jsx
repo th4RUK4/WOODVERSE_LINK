@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -28,7 +28,7 @@ export function AdminProductsPage({ products, onCreate, onStatus, onFeature, onR
   const totalSales = products.reduce((sum, product) => sum + Number(product.sales || 0), 0);
 
   return (
-    <section className="grid gap-6">
+    <section className="grid gap-4">
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
         <div>
           <h2 className="text-2xl font-extrabold text-[#104d3f]">Products</h2>
@@ -110,9 +110,10 @@ export function AdminProductsPage({ products, onCreate, onStatus, onFeature, onR
               ))}
             </tbody>
           </table>
-          {filteredProducts.length === 0 && <p className="p-5 text-sm font-semibold text-[#66716b]">No products match this filter.</p>}
+          {filteredProducts.length === 0 && <p className="p-3 text-sm font-semibold text-[#66716b]">No products match this filter.</p>}
         </div>
       </section>
     </section>
   );
 }
+

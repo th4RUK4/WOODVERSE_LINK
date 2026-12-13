@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Archive,
@@ -94,7 +94,7 @@ export function VendorInventoryPage() {
         <section className="min-w-0">
           <VendorHeader onAction={setNotice} onNotifications={() => setNotice("Inventory alerts are shown in dashboard notifications.")} unreadCount={0} status="Inventory" />
 
-          <div className="mx-auto grid w-full max-w-[1480px] gap-6 px-5 py-6 sm:px-8 lg:px-10">
+          <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3">
               <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
               <h1 className="text-3xl font-semibold leading-tight text-[#202621]">Inventory</h1>
@@ -120,7 +120,7 @@ export function VendorInventoryPage() {
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {["All", "Product", "Material", "Ready", "Low Stock", "Out of Stock"].map((item) => (
-                    <button key={item} onClick={() => setType(item)} className={`min-h-10 rounded-lg px-3 text-sm font-extrabold ${type === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
+                    <button key={item} onClick={() => setType(item)} className={`min-h-9 rounded-lg px-3 text-sm font-extrabold ${type === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
                       {item}
                     </button>
                   ))}
@@ -132,7 +132,7 @@ export function VendorInventoryPage() {
               </div>
               <div className="divide-y divide-[#d9d5cd]">
                 {filteredInventory.map((item) => (
-                  <article key={item.id} className="grid grid-cols-[1.2fr_.75fr_.85fr_.9fr_.9fr_1fr_auto] items-center gap-4 px-5 py-5 text-sm max-xl:grid-cols-1 sm:px-6">
+                  <article key={item.id} className="grid grid-cols-[1.2fr_.75fr_.85fr_.9fr_.9fr_1fr_auto] items-center gap-4 px-5 py-3 text-sm max-xl:grid-cols-1 sm:px-6">
                     <div>
                       <strong className="text-[#202621]">{item.name}</strong>
                       <p className="mt-1 text-xs font-bold uppercase text-[#66716b]">{item.category}</p>
@@ -140,16 +140,16 @@ export function VendorInventoryPage() {
                     <span className="font-semibold">{item.type}</span>
                     <strong>{item.quantity} {item.unit}</strong>
                     <span>{item.reorderPoint} {item.unit}</span>
-                    <span className={`w-fit rounded-full px-3 py-2 text-xs font-extrabold uppercase ${getInventoryTone(item.status)}`}>{item.status}</span>
+                    <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${getInventoryTone(item.status)}`}>{item.status}</span>
                     <span className="text-[#66716b]">{item.location}</span>
                     <div className="flex flex-wrap gap-2">
-                      <button onClick={() => openAdjustment(item)} className="min-h-10 rounded-lg bg-[#eef4ef] px-3 text-sm font-extrabold text-[#115745]">Adjust</button>
-                      {item.type === "Material" && item.status !== "Ready" && <button onClick={() => preparePurchaseOrder(item)} className="min-h-10 rounded-lg bg-[#115745] px-3 text-sm font-extrabold text-white">Create PO</button>}
+                      <button onClick={() => openAdjustment(item)} className="min-h-9 rounded-lg bg-[#eef4ef] px-3 text-sm font-extrabold text-[#115745]">Adjust</button>
+                      {item.type === "Material" && item.status !== "Ready" && <button onClick={() => preparePurchaseOrder(item)} className="min-h-9 rounded-lg bg-[#115745] px-3 text-sm font-extrabold text-white">Create PO</button>}
                     </div>
                   </article>
                 ))}
               </div>
-              {filteredInventory.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-5 text-sm font-semibold text-[#66716b]">No inventory rows match this filter.</p>}
+              {filteredInventory.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-[#66716b]">No inventory rows match this filter.</p>}
             </section>
           </div>
         </section>
@@ -164,7 +164,7 @@ export function VendorInventoryPage() {
               <textarea value={reason} onChange={(event) => setReason(event.target.value)} rows={3} className="rounded-lg border border-[#c4cbc7] bg-white px-3 py-2 font-semibold outline-none transition focus:border-[#115745]" />
             </label>
             <div className="flex flex-wrap justify-end gap-3 border-t border-[#d9d5cd] pt-4">
-              <button type="button" onClick={() => setActiveItem(null)} className="min-h-11 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
+              <button type="button" onClick={() => setActiveItem(null)} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
               <button type="submit" className="min-h-11 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">Save Adjustment</button>
             </div>
           </form>
@@ -173,3 +173,4 @@ export function VendorInventoryPage() {
     </main>
   );
 }
+

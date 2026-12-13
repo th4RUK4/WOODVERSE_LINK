@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState, useEffect } from "react";
 import {
   Building2,
   CheckCircle2,
@@ -10,8 +10,11 @@ import {
   Settings,
   ShieldCheck,
   UserCog,
+  Upload,
+  Trash2,
+  Eye,
 } from "lucide-react";
-import { navigate } from "../../utils";
+import { navigate, apiRequest } from "../../utils";
 import { VendorHeader } from "./VendorHeader";
 import { SettingsPanel, SettingsToggle } from "./VendorSettingsPage";
 import { VendorSidebar } from "./VendorSidebar";
@@ -19,18 +22,25 @@ import { getInitials } from "./format.js";
 import { requestVendorNewOrder } from "./orders.js";
 import { SettingsInput, SettingsSelect } from "./shared";
 
+const DEFAULT_DOCUMENTS = [
+  { id: "businessRegistration", name: "Business Registration Certificate", required: true },
+  { id: "identityDocument", name: "Owner / Director Identity Document", required: true },
+  { id: "addressProof", name: "Business Address Proof", required: true },
+  { id: "bankProof", name: "Bank Account Confirmation", required: true },
+];
+
 export function VendorProfilePage() {
   const defaultProfile = {
-    businessName: "Perera Artisan Works",
-    ownerName: "Aruni Perera",
+    businessName: "Demo Woodworks",
+    ownerName: "Demo Vendor",
     role: "Master Artisan",
-    email: "aruni@pereraartisan.lk",
-    phone: "+94 77 412 8890",
+    email: "vendor@woodverse.example",
+    phone: "+94 77 000 0000",
     location: "Moratuwa, Sri Lanka",
-    workshopAddress: "42 Timber Craft Lane, Moratuwa",
+    workshopAddress: "123 Workshop Lane, Moratuwa",
     businessType: "Furniture Manufacturer",
-    taxId: "VAT-LK-104882",
-    publicSlug: "perera-artisan-works",
+    taxId: "VAT-LK-000000",
+    publicSlug: "demo-woodworks",
     yearsActive: "12",
     teamSize: "24",
     specialty: "Custom teak, walnut, and mahogany furniture",
@@ -57,18 +67,41 @@ export function VendorProfilePage() {
       return [];
     }
   });
-  const [verificationDocuments, setVerificationDocuments] = useState(() => {
+  const [verificationDocuments, setVerificationDocuments] = useState([]);
+  const [uploadingDocId, setUploadingDocId] = useState(null);
+  const [documentsLoaded, setDocumentsLoaded] = useState(false);
+
+  useEffect(() => {
+    loadDocuments();
+  }, []);
+
+  const loadDocuments = async () => {
     try {
-      return JSON.parse(localStorage.getItem("woodverse-vendor-verification-documents") || "null") || [
-        { id: "businessRegistration", name: "Business Registration Certificate", status: "Required", fileName: "" },
-        { id: "identityDocument", name: "Owner / Director Identity Document", status: "Required", fileName: "" },
-        { id: "addressProof", name: "Business Address Proof", status: "Required", fileName: "" },
-        { id: "bankProof", name: "Bank Account Confirmation", status: "Required", fileName: "" },
-      ];
-    } catch {
-      return [];
+      const result = await apiRequest("/api/vendors/me/documents");
+      const docs = result.documents || [];
+      const merged = DEFAULT_DOCUMENTS.map((def) => {
+        const uploaded = docs.find((d) => d.originalName.includes(def.id) || d.originalName.includes(def.name.replace(/\s+/g, "")));
+        return {
+          ...def,
+          fileName: uploaded ? uploaded.originalName : "",
+          status: uploaded ? "Submitted" : "Required",
+          uploadedId: uploaded?.id,
+          url: uploaded?.url,
+          uploadedAt: uploaded?.createdAt,
+        };
+      });
+      setVerificationDocuments(merged);
+    } catch (error) {
+      console.error("Failed to load documents:", error);
+      // Fallback to localStorage
+      try {
+        const stored = JSON.parse(localStorage.getItem("woodverse-vendor-verification-documents") || "null") || DEFAULT_DOCUMENTS.map((d) => ({ ...d, fileName: "", status: "Required" }));
+        setVerificationDocuments(stored);
+      } catch {}
+    } finally {
+      setDocumentsLoaded(true);
     }
-  });
+  };
 
   const updateProfile = (field, value) => setProfile((current) => ({ ...current, [field]: value }));
 
@@ -137,7 +170,7 @@ export function VendorProfilePage() {
   };
 
   const requestVerification = () => {
-    if (verificationDocuments.some((document) => !document.fileName)) {
+    if (verificationDocuments.some((document) => !document.fileName && document.required)) {
       recordProfileAction("Upload all required verification documents before requesting approval.");
       return;
     }
@@ -167,16 +200,65 @@ export function VendorProfilePage() {
     recordProfileAction(`Verification request ${request.id} submitted to admin.`);
   };
 
-  const uploadVerificationDocument = (documentId, event) => {
+  const uploadVerificationDocument = async (documentId, event) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    setVerificationDocuments((items) => {
-      const next = items.map((document) => document.id === documentId ? { ...document, fileName: file.name, status: "Submitted" } : document);
-      try { localStorage.setItem("woodverse-vendor-verification-documents", JSON.stringify(next)); } catch {}
-      return next;
-    });
-    setProfile((current) => ({ ...current, verificationStatus: "Review Requested" }));
-    setNotice(`${file.name} uploaded for admin verification.`);
+
+    setUploadingDocId(documentId);
+    setNotice(`Uploading ${file.name}...`);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const result = await apiRequest("/api/uploads/vendor", {
+        method: "POST",
+        body: formData,
+        headers: {}, // Let browser set Content-Type with boundary
+      });
+
+      setVerificationDocuments((items) =>
+        items.map((document) =>
+          document.id === documentId
+            ? { ...document, fileName: file.name, status: "Submitted", uploadedId: result.file.id, url: result.file.url, uploadedAt: result.file.createdAt }
+            : document
+        )
+      );
+
+      // Also save to localStorage as backup
+      try {
+        localStorage.setItem("woodverse-vendor-verification-documents", JSON.stringify(verificationDocuments));
+      } catch {}
+
+      setProfile((current) => ({ ...current, verificationStatus: "Review Requested" }));
+      setNotice(`${file.name} uploaded successfully.`);
+    } catch (error) {
+      setNotice(error.message || "Upload failed. Please try again.");
+    } finally {
+      setUploadingDocId(null);
+      event.target.value = "";
+    }
+  };
+
+  const deleteVerificationDocument = async (documentId) => {
+    const doc = verificationDocuments.find((d) => d.id === documentId);
+    if (!doc?.uploadedId) return;
+
+    try {
+      await apiRequest(`/api/uploads/vendor/${doc.uploadedId}`, { method: "DELETE" });
+      setVerificationDocuments((items) =>
+        items.map((document) =>
+          document.id === documentId ? { ...document, fileName: "", status: "Required", uploadedId: null, url: null, uploadedAt: null } : document
+        )
+      );
+      setNotice(`${doc.name} deleted.`);
+    } catch (error) {
+      setNotice(error.message || "Delete failed.");
+    }
+  };
+
+  const viewDocument = (url) => {
+    window.open(url, "_blank");
   };
 
   const toggleProfileSetting = (field, label) => {
@@ -193,8 +275,8 @@ export function VendorProfilePage() {
         <section className="min-w-0">
           <VendorHeader onAction={setNotice} onNotifications={() => setNotice("Profile notifications are available from the Dashboard page.")} unreadCount={0} status="Profile" />
 
-          <div className="mx-auto grid w-full max-w-[1280px] gap-6 px-5 py-6 sm:px-8 lg:px-10">
-            <section className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
+          <div className="mx-auto grid w-full max-w-[1280px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
+            <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
                 <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
                 <h1 className="mt-2 text-3xl font-semibold leading-tight text-[#202621]">Vendor Profile</h1>
@@ -212,8 +294,8 @@ export function VendorProfilePage() {
               {notice}
             </div>
 
-            <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-              <form onSubmit={saveProfile} className="grid gap-6">
+            <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+              <form onSubmit={saveProfile} className="grid gap-4">
                 <SettingsPanel icon={UserCog} title="Public Business Profile" detail="Details customers see when they review the vendor.">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <SettingsInput label="Business Name" value={profile.businessName} onChange={(value) => updateProfile("businessName", value)} />
@@ -257,8 +339,8 @@ export function VendorProfilePage() {
                 </div>
               </form>
 
-              <aside className="grid content-start gap-6">
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm">
+              <aside className="grid content-start gap-4">
+                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
                   <div className="grid justify-items-center text-center">
                     <span className="grid h-20 w-20 place-items-center rounded-full border-4 border-[#115745] bg-[#d8c0a4] text-2xl font-extrabold text-[#115745]">
                       {getInitials(profile.ownerName)}
@@ -267,7 +349,7 @@ export function VendorProfilePage() {
                     <p className="text-sm font-semibold text-[#66716b]">{profile.role}</p>
                     <p className="mt-2 text-sm leading-relaxed text-[#66716b]">{profile.location}</p>
                   </div>
-                  <div className="mt-5 grid grid-cols-2 gap-3 text-center">
+                  <div className="mt-3 grid grid-cols-2 gap-3 text-center">
                     <div className="rounded-lg bg-[#f8f4ec] p-3">
                       <strong className="block text-xl text-[#202621]">{profile.yearsActive}</strong>
                       <span className="text-xs font-extrabold uppercase text-[#66716b]">Years</span>
@@ -299,19 +381,56 @@ export function VendorProfilePage() {
                 <SettingsPanel icon={FileText} title="Verification Documents" detail="Upload every document before requesting vendor approval.">
                   <div className="grid gap-3">
                     {verificationDocuments.map((document) => (
-                      <label key={document.id} className="grid gap-2 rounded-lg border border-[#d8ddd9] bg-[#f8f4ec] p-3">
-                        <span className="flex items-center justify-between gap-3 text-sm font-extrabold text-[#202621]">
-                          <span>{document.name}</span>
-                          <span className={`rounded-full px-2 py-1 text-[10px] uppercase ${document.fileName ? "bg-[#d9ecd8] text-[#115745]" : "bg-[#fff0cd] text-[#8b5633]"}`}>{document.fileName ? "Submitted" : "Required"}</span>
-                        </span>
-                        <input type="file" required={!document.fileName} accept=".pdf,.jpg,.jpeg,.png" onChange={(event) => uploadVerificationDocument(document.id, event)} className="min-w-0 rounded-md border border-[#c4cbc7] bg-white p-2 text-xs font-semibold" />
-                        {document.fileName && <span className="text-xs font-semibold text-[#66716b]">{document.fileName}</span>}
-                      </label>
+                      <div key={document.id} className="grid gap-2 rounded-lg border border-[#d8ddd9] bg-[#f8f4ec] p-3">
+                        <div className="flex items-center justify-between gap-3 flex-wrap">
+                          <div className="flex items-center gap-3 flex-1 min-w-0">
+                            <span className="text-sm font-extrabold text-[#202621] truncate">{document.name}</span>
+                            {document.required && <span className="rounded-full px-2 py-1 text-[10px] uppercase bg-[#fff0cd] text-[#8b5633]">Required</span>}
+                          </div>
+                          <span className={`rounded-full px-2 py-1 text-[10px] uppercase ${document.fileName ? "bg-[#d9ecd8] text-[#115745]" : "bg-[#fff0cd] text-[#8b5633]"}`}>
+                            {document.fileName ? "Submitted" : "Required"}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          {document.fileName ? (
+                            <>
+                              <span className="text-xs font-semibold text-[#66716b] truncate max-w-[300px]">{document.fileName}</span>
+                              {document.url && (
+                                <button
+                                  type="button"
+                                  onClick={() => viewDocument(document.url)}
+                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs font-bold text-[#115745] hover:underline"
+                                >
+                                  <Eye className="h-3 w-3" /> View
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => deleteVerificationDocument(document.id)}
+                                disabled={uploadingDocId === document.id}
+                                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-bold text-rose-600 hover:underline"
+                              >
+                                <Trash2 className="h-3 w-3" /> Delete
+                              </button>
+                            </>
+                          ) : (
+                            <input
+                              type="file"
+                              required
+                              accept=".pdf,.jpg,.jpeg,.png"
+                              onChange={(event) => uploadVerificationDocument(document.id, event)}
+                              disabled={uploadingDocId === document.id}
+                              className="min-w-0 flex-1 rounded-md border border-[#c4cbc7] bg-white p-2 text-xs font-semibold"
+                            />
+                          )}
+                          {uploadingDocId === document.id && <span className="text-xs text-[#115745]">Uploading...</span>}
+                        </div>
+                      </div>
                     ))}
                   </div>
                 </SettingsPanel>
 
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm">
+                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
                   <h3 className="text-base font-extrabold text-[#202621]">Account Status</h3>
                   <div className="mt-4 grid gap-3">
                     <ProfileStatus label="Verification" value={profile.verificationStatus} />
@@ -320,7 +439,7 @@ export function VendorProfilePage() {
                   </div>
                 </section>
 
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm">
+                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
                   <h3 className="text-base font-extrabold text-[#202621]">Recent Profile Actions</h3>
                   <div className="mt-4 grid gap-2">
                     {profileActions.length === 0 ? (
@@ -352,3 +471,4 @@ export function ProfileStatus({ label, value }) {
     </div>
   );
 }
+

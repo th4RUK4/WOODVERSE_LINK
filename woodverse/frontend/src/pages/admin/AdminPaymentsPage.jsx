@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -31,7 +31,7 @@ export function AdminPaymentsPage({ payments, onCreate, onUpdate, onMessage }) {
   const payoutHoldCount = payments.filter((payment) => payment.payout === "Hold" || payment.payout === "Blocked").length;
 
   return (
-    <section className="grid gap-6">
+    <section className="grid gap-4">
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
         <div>
           <h2 className="text-2xl font-extrabold text-[#104d3f]">Payments</h2>
@@ -104,7 +104,7 @@ export function AdminPaymentsPage({ payments, onCreate, onUpdate, onMessage }) {
               ))}
             </tbody>
           </table>
-          {filteredPayments.length === 0 && <p className="p-5 text-sm font-semibold text-[#66716b]">No payments match this filter.</p>}
+          {filteredPayments.length === 0 && <p className="p-3 text-sm font-semibold text-[#66716b]">No payments match this filter.</p>}
         </div>
       </section>
 
@@ -114,3 +114,4 @@ export function AdminPaymentsPage({ payments, onCreate, onUpdate, onMessage }) {
     </section>
   );
 }
+

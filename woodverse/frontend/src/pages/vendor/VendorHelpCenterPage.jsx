@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   BookOpen,
   Clock3,
@@ -19,8 +19,8 @@ import { ModalShell, SettingsInput, SettingsSelect } from "./shared";
 
 export function VendorHelpCenterPage() {
   const defaultTickets = [
-    { id: "VH-1024", subject: "Supplier notification delay", type: "Technical", status: "Open", time: "Today", priority: "High", message: "Supplier notification events need admin review." },
-    { id: "VH-1023", subject: "Customer payment status mismatch", type: "Orders", status: "In Review", time: "Yesterday", priority: "Medium", message: "Customer payment status is not matching the order record." },
+    { id: "Vh-924", subject: "Supplier notification delay", type: "Technical", status: "Open", time: "Today", priority: "High", message: "Supplier notification events need admin review." },
+    { id: "Vh-923", subject: "Customer payment status mismatch", type: "Orders", status: "In Review", time: "Yesterday", priority: "Medium", message: "Customer payment status is not matching the order record." },
   ];
   const [notice, setNotice] = useState("Help center loaded.");
   const [query, setQuery] = useState("");
@@ -80,8 +80,8 @@ export function VendorHelpCenterPage() {
 
   const submitEmailAdmin = (form) => {
     const subject = form.subject || "Vendor portal support request";
-    const body = `${form.message}\n\nVendor: Perera Artisan Works\nContact: Aruni Perera\nCategory: ${form.category}`;
-    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent("admin@woodverse.lk")}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const body = `${form.message}\n\nVendor: Demo Woodworks\nContact: Demo Vendor\nCategory: ${form.category}`;
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent("admin@woodverse.example")}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     window.open(gmailUrl, "_blank", "noopener,noreferrer");
     const nextId = addSupportRecord({ subject, type: form.category, priority: "Medium", message: form.message, status: "Gmail Draft" });
     setActiveContact(null);
@@ -134,7 +134,7 @@ export function VendorHelpCenterPage() {
         <section className="min-w-0">
           <VendorHeader onAction={setNotice} onNotifications={() => setNotice("Notifications are available from the Dashboard page.")} unreadCount={0} status="Support" />
 
-          <div className="mx-auto grid w-full max-w-[1280px] gap-6 px-5 py-6 sm:px-8 lg:px-10">
+          <div className="mx-auto grid w-full max-w-[1280px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3">
               <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
               <h1 className="text-3xl font-semibold leading-tight text-[#202621]">Help Center</h1>
@@ -153,8 +153,8 @@ export function VendorHelpCenterPage() {
               <HelpContactCard icon={PhoneCall} title="Phone Support" detail="Call vendor support during Colombo business hours." action="Request Call" onClick={() => setActiveContact("call")} />
             </section>
 
-            <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
-              <div className="grid gap-6">
+            <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+              <div className="grid gap-4">
                 <SettingsPanel icon={BookOpen} title="Help Topics" detail="Common areas where vendors usually need support.">
                   <div className="grid gap-4 md:grid-cols-2">
                     {helpTopics.map((topic) => (
@@ -162,7 +162,7 @@ export function VendorHelpCenterPage() {
                         <topic.icon className="h-5 w-5 text-[#115745]" />
                         <h3 className="mt-3 font-semibold text-[#202621]">{topic.title}</h3>
                         <p className="mt-2 text-sm leading-relaxed text-[#66716b]">{topic.detail}</p>
-                        <button type="button" onClick={() => selectHelpTopic(topic)} className="mt-4 min-h-10 rounded-lg bg-[#eef4ef] px-4 text-sm font-extrabold text-[#115745]">
+                        <button type="button" onClick={() => selectHelpTopic(topic)} className="mt-4 min-h-9 rounded-lg bg-[#eef4ef] px-4 text-sm font-extrabold text-[#115745]">
                           Select Topic
                         </button>
                       </article>
@@ -187,7 +187,7 @@ export function VendorHelpCenterPage() {
                 </SettingsPanel>
               </div>
 
-              <aside className="grid content-start gap-6">
+              <aside className="grid content-start gap-4">
                 <SettingsPanel icon={Send} title="Create Support Ticket" detail="Send a support request directly to admin.">
                   <form onSubmit={submitTicket} className="grid gap-4">
                     <SettingsInput label="Subject" value={ticketForm.subject} onChange={(value) => updateTicket("subject", value)} />
@@ -241,13 +241,13 @@ export function VendorHelpCenterPage() {
 
 export function HelpContactCard({ icon: Icon, title, detail, action, onClick }) {
   return (
-    <article className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm">
+    <article className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
       <span className="grid h-11 w-11 place-items-center rounded-lg bg-[#eef4ef] text-[#115745]">
         <Icon className="h-5 w-5" />
       </span>
       <h2 className="mt-4 text-lg font-semibold text-[#202621]">{title}</h2>
       <p className="mt-2 min-h-[44px] text-sm leading-relaxed text-[#66716b]">{detail}</p>
-      <button onClick={onClick} className="mt-4 min-h-10 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+      <button onClick={onClick} className="mt-4 min-h-9 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
         {action}
       </button>
     </article>
@@ -286,10 +286,10 @@ export function SupportChatModal({ onClose, onCreateTicket }) {
         <form onSubmit={sendMessage} className="grid gap-3">
           <textarea value={message} onChange={(event) => setMessage(event.target.value)} rows={3} className="rounded-lg border border-[#c4cbc7] bg-white px-3 py-2 text-sm font-semibold outline-none transition focus:border-[#115745]" />
           <div className="flex flex-wrap justify-end gap-3">
-            <button type="button" onClick={() => onCreateTicket("Live chat transcript with admin support")} className="min-h-10 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
+            <button type="button" onClick={() => onCreateTicket("Live chat transcript with admin support")} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
               Save As Ticket
             </button>
-            <button type="submit" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+            <button type="submit" className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
               <Send className="h-4 w-4" />
               Send Message
             </button>
@@ -323,7 +323,7 @@ export function EmailAdminModal({ onClose, onSubmit }) {
           <textarea value={form.message} onChange={(event) => updateField("message", event.target.value)} rows={5} className="rounded-lg border border-[#c4cbc7] bg-white px-3 py-2 font-semibold outline-none transition focus:border-[#115745]" />
         </label>
         <div className="flex flex-wrap justify-end gap-3 border-t border-[#d9d5cd] pt-4">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
+          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
           <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
             <Mail className="h-4 w-4" />
             Send Email
@@ -336,7 +336,7 @@ export function EmailAdminModal({ onClose, onSubmit }) {
 
 export function RequestCallModal({ onClose, onSubmit }) {
   const [form, setForm] = useState({
-    phone: "+94 77 412 8890",
+    phone: "+94 77 000 0000",
     topic: "Notification setup",
     preferredTime: "Today 3:00 PM - 5:00 PM",
   });
@@ -354,7 +354,7 @@ export function RequestCallModal({ onClose, onSubmit }) {
         <SettingsSelect label="Topic" value={form.topic} options={["Notification setup", "Order support", "Supplier issue", "Payment issue", "Account access"]} onChange={(value) => updateField("topic", value)} />
         <SettingsSelect label="Preferred Time" value={form.preferredTime} options={["Today 3:00 PM - 5:00 PM", "Tomorrow 9:00 AM - 11:00 AM", "Tomorrow 2:00 PM - 4:00 PM"]} onChange={(value) => updateField("preferredTime", value)} />
         <div className="flex flex-wrap justify-end gap-3 border-t border-[#d9d5cd] pt-4">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
+          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
           <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
             <PhoneCall className="h-4 w-4" />
             Schedule Call
@@ -364,3 +364,4 @@ export function RequestCallModal({ onClose, onSubmit }) {
     </ModalShell>
   );
 }
+

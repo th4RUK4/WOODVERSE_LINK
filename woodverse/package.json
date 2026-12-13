@@ -11,7 +11,7 @@
     "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\" \"npm run dev:ai\"",
     "dev:api": "npm run dev --workspace=backend/api",
     "dev:web": "npm run dev --workspace=frontend",
-    "dev:ai": "cd backend/ai-service && uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload",
+    "dev:ai": "cd backend/ai-service && (py -m uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload || uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload)",
     "build": "npm run build --workspace=frontend",
     "start": "npm run start --workspace=backend/api",
     "install:all": "npm install",
@@ -23,6 +23,7 @@
     "test:checkout:e2e": "./backend/api/tests/checkout.e2e.sh"
   },
   "devDependencies": {
-    "concurrently": "^8.2.2"
+    "concurrently": "^8.2.2",
+    "jsdom": "^29.1.1"
   }
 }

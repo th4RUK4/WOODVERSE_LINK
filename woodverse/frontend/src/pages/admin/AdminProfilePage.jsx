@@ -1,4 +1,4 @@
-import {
+﻿import {
   CheckCircle2,
   Download,
   RefreshCw,
@@ -10,7 +10,7 @@ import { AdminSettingInput, AdminSettingSelect, AdminSettingToggle, SettingsSect
 
 export function AdminProfilePage({ profile, auditLog, onChange, onToggle, onSave, onReset, onExport, onPasswordReset }) {
   return (
-    <section className="grid gap-6">
+    <section className="grid gap-4">
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
         <div>
           <h2 className="text-2xl font-extrabold text-[#104d3f]">Admin Profile</h2>
@@ -30,8 +30,8 @@ export function AdminProfilePage({ profile, auditLog, onChange, onToggle, onSave
         </div>
       </div>
 
-      <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <form onSubmit={onSave} className="grid gap-6">
+      <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <form onSubmit={onSave} className="grid gap-4">
           <SettingsSection title="Profile Details" detail="Admin identity shown in audit logs, support tickets, and operational actions.">
             <div className="grid gap-4 sm:grid-cols-2">
               <AdminSettingInput label="Full Name" value={profile.name} onChange={(value) => onChange("name", value)} />
@@ -72,14 +72,14 @@ export function AdminProfilePage({ profile, auditLog, onChange, onToggle, onSave
           </div>
         </form>
 
-        <aside className="grid content-start gap-6">
-          <section className="rounded-xl border border-[#c6cdc8] bg-white p-5 text-center shadow-sm">
+        <aside className="grid content-start gap-4">
+          <section className="rounded-xl border border-[#c6cdc8] bg-white p-3 text-center shadow-sm">
             <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-[#104d3f] text-2xl font-extrabold text-white">
               {getDirectoryInitials(profile.name)}
             </span>
             <h3 className="mt-4 text-xl font-extrabold text-[#202621]">{profile.name}</h3>
             <p className="mt-1 text-sm font-semibold text-[#66716b]">{profile.role}</p>
-            <div className="mt-5 grid gap-3 text-left">
+            <div className="mt-3 grid gap-3 text-left">
               <ProfileDetail label="Access" value={profile.accessLevel} />
               <ProfileDetail label="Department" value={profile.department} />
               <ProfileDetail label="Last Login" value={profile.lastLogin} />
@@ -115,3 +115,4 @@ export function ProfileDetail({ label, value }) {
     </div>
   );
 }
+

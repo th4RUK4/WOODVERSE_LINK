@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   ArrowLeft,
   ChevronRight,
@@ -30,7 +30,7 @@ export function SupplierNewShipmentPage({ theme, onToggleTheme }) {
         <SupplierSidebar active="Shipments" onUnavailable={(label) => setNotice(`${label} section will be available soon.`)} />
 
         <section className="min-w-0">
-          <header className="flex min-h-20 items-center justify-between gap-5 border-b border-[#cfd4cf] bg-[#fbf8f1]/90 px-6 backdrop-blur dark:border-white/10 dark:bg-[#151d1b]/90 xl:px-10">
+          <header className="flex min-h-16 items-center justify-between gap-3 border-b border-[#cfd4cf] bg-[#fbf8f1]/90 px-6 backdrop-blur dark:border-white/10 dark:bg-[#151d1b]/90 xl:px-10">
             <div className="hidden min-w-0 items-center gap-2 text-sm font-medium text-[#39433f] dark:text-stone-300 md:flex">
               <button onClick={() => navigate("/supplier/shipments")} className="hover:text-[#115745] dark:hover:text-emerald-200">Shipments</button>
               <ChevronRight className="h-4 w-4 shrink-0" />
@@ -41,12 +41,12 @@ export function SupplierNewShipmentPage({ theme, onToggleTheme }) {
               <input className="min-w-0 flex-1 bg-transparent px-3 outline-none dark:text-stone-100" placeholder="Search purchase order..." />
             </label>
             <div className="flex shrink-0 items-center gap-3">
-              <button onClick={() => setNotice("Language selector opened.")} className="grid h-10 w-10 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Language">
+              <button onClick={() => setNotice("Language selector opened.")} className="grid h-9 w-9 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Language">
                 <Globe2 className="h-5 w-5" />
               </button>
               <button
                 onClick={onToggleTheme}
-                className="grid h-10 w-10 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]"
+                className="grid h-9 w-9 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]"
                 aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
                 title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
               >
@@ -55,8 +55,8 @@ export function SupplierNewShipmentPage({ theme, onToggleTheme }) {
             </div>
           </header>
 
-          <div className="mx-auto grid max-w-[1040px] gap-7 px-6 py-9 xl:px-10">
-            <section className="flex min-w-0 items-start justify-between gap-5 max-md:grid">
+          <div className="mx-auto grid max-w-[1040px] gap-4 px-6 py-9 xl:px-10">
+            <section className="flex min-w-0 items-start justify-between gap-3 max-md:grid">
               <div className="min-w-0">
                 <h1 className="break-words text-4xl font-extrabold leading-tight text-[#115745] dark:text-emerald-200">New Shipment</h1>
                 <p className="mt-2 max-w-2xl text-lg leading-relaxed text-[#4d5651] dark:text-stone-300">Create a logistics draft, allocate timber volume, assign pickup and delivery points, and prepare the manifest.</p>
@@ -71,11 +71,11 @@ export function SupplierNewShipmentPage({ theme, onToggleTheme }) {
               {notice}
             </div>
 
-            <form onSubmit={createShipment} className="grid grid-cols-[minmax(0,1fr)_320px] gap-6 max-xl:grid-cols-1">
-              <div className="grid gap-6">
-                <article className="rounded-lg border border-[#cbd2cd] bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
+            <form onSubmit={createShipment} className="grid grid-cols-[minmax(0,1fr)_320px] gap-4 max-xl:grid-cols-1">
+              <div className="grid gap-4">
+                <article className="rounded-lg border border-[#cbd2cd] bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
                   <h2 className="mb-5 text-2xl font-extrabold text-[#202621] dark:text-stone-100">Shipment Details</h2>
-                  <div className="grid grid-cols-2 gap-5 max-sm:grid-cols-1">
+                  <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
                     <SupplierProfileField label="Shipment ID" name="shipmentId" defaultValue="LV-724" />
                     <SupplierProfileField label="Purchase order" name="purchaseOrder" defaultValue="PO-8921" />
                     <SupplierProfileField label="Customer" name="customer" defaultValue="Silva Woodworks PLC" />
@@ -87,9 +87,9 @@ export function SupplierNewShipmentPage({ theme, onToggleTheme }) {
                   </div>
                 </article>
 
-                <article className="rounded-lg border border-[#cbd2cd] bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
+                <article className="rounded-lg border border-[#cbd2cd] bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
                   <h2 className="mb-5 text-2xl font-extrabold text-[#202621] dark:text-stone-100">Logistics Assignment</h2>
-                  <div className="grid grid-cols-2 gap-5 max-sm:grid-cols-1">
+                  <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
                     <label className="grid min-w-0 gap-2">
                       <span className="text-sm font-bold text-[#39433f] dark:text-stone-100">Logistics partner</span>
                       <select name="partner" className="min-h-11 rounded-md border border-[#cbd2cd] bg-[#fbf8f1] px-4 outline-none dark:border-white/10 dark:bg-[#202b28] dark:text-stone-100">
@@ -107,10 +107,10 @@ export function SupplierNewShipmentPage({ theme, onToggleTheme }) {
                 </article>
               </div>
 
-              <aside className="grid h-fit gap-6">
-                <article className="rounded-lg border border-[#cbd2cd] bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
+              <aside className="grid h-fit gap-4">
+                <article className="rounded-lg border border-[#cbd2cd] bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
                   <h2 className="text-xl font-extrabold text-[#115745] dark:text-emerald-200">Manifest Preview</h2>
-                  <div className="mt-5 grid gap-3 text-sm">
+                  <div className="mt-3 grid gap-3 text-sm">
                     <ProfileInfoRow label="Load" value="150 m3" />
                     <ProfileInfoRow label="Route" value="Galle to Malwana" />
                     <ProfileInfoRow label="Priority" value="High" />
@@ -118,7 +118,7 @@ export function SupplierNewShipmentPage({ theme, onToggleTheme }) {
                   </div>
                 </article>
 
-                <article className="rounded-lg border border-[#cbd2cd] bg-[#e9e5dc] p-6 shadow-sm dark:border-white/10 dark:bg-[#202b28]">
+                <article className="rounded-lg border border-[#cbd2cd] bg-[#e9e5dc] p-4 shadow-sm dark:border-white/10 dark:bg-[#202b28]">
                   <h2 className="mb-5 font-extrabold uppercase text-[#39433f] dark:text-stone-100">Readiness</h2>
                   <SupplierProgress label="Inventory allocated" value="100%" percent="100%" />
                   <SupplierProgress label="Partner capacity" value="76%" percent="76%" />
@@ -141,3 +141,4 @@ export function SupplierNewShipmentPage({ theme, onToggleTheme }) {
     </main>
   );
 }
+

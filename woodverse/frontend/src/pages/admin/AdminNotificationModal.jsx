@@ -1,4 +1,4 @@
-import {
+﻿import {
   Send,
   X,
 } from "lucide-react";
@@ -17,7 +17,7 @@ export function AdminNotificationModal({ form, notifications, onChange, onClose,
           </button>
         </div>
 
-        <div className="grid gap-5 overflow-y-auto px-6 py-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="grid gap-3 overflow-y-auto px-6 py-5 lg:grid-cols-[minmax(0,1fr)_300px]">
           <form onSubmit={onSend} className="grid content-start gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
@@ -84,3 +84,4 @@ export function AdminNotificationModal({ form, notifications, onChange, onClose,
     </div>
   );
 }
+

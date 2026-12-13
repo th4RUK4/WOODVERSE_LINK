@@ -1,20 +1,14 @@
 import { useState } from "react";
-import {
-  CreditCard,
-} from "lucide-react";
+import { CreditCard, Banknote, Truck, CheckCircle2, ChevronRight } from "lucide-react";
 import { apiRequest, formatPrice, DELIVERY_FEE, ASSURANCE_FEE } from "../../utils";
-import { vendors } from "../../data/catalog";
 import { CheckoutHero, OrderSummary, Panel } from "./CartPage";
-import { CheckoutGrid } from "./DeliveryPage";
 
 export function PaymentPage({ cart = [], setCart, catalogItems = [] }) {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [isPlacing, setIsPlacing] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState("card");
   const orderItems = cart.length ? cart : catalogItems.slice(0, 2).map((item) => ({ ...item, quantity: 1 }));
-  // Display figures only. The amount that is charged comes back from the server, which
-  // prices the order from the products table. There is no hardcoded fallback total:
-  // the old `|| 357500` invented a price for an empty cart.
   const subtotal = orderItems.reduce((sum, item) => sum + Number(item.price || 0) * (item.quantity || 1), 0);
   const delivery = orderItems.length ? DELIVERY_FEE : 0;
   const assurance = orderItems.length ? ASSURANCE_FEE : 0;
@@ -26,19 +20,30 @@ export function PaymentPage({ cart = [], setCart, catalogItems = [] }) {
     setNotice("");
     setIsPlacing(true);
     try {
+      const savedAddress = (() => {
+        try {
+          return JSON.parse(localStorage.getItem("woodverse-shipping-address") || "null");
+        } catch {
+          return null;
+        }
+      })();
+      const payload = {
+        items: orderItems.map((item) => ({ id: item.databaseId || item.id, quantity: item.quantity || 1 })),
+      };
+      if (savedAddress) {
+        payload.shippingAddress = savedAddress;
+      }
       const result = await apiRequest("/api/orders", {
         method: "POST",
-        // Only product ids and quantities. The server decides who the customer is,
-        // what each item costs, and whether stock is available.
-        body: JSON.stringify({
-          items: orderItems.map((item) => ({ id: item.databaseId || item.id, quantity: item.quantity || 1 })),
-        }),
+        body: JSON.stringify(payload),
       });
       setConfirmed(result);
       setCart?.([]);
+      const createdOrder = result.order || null;
+      const orderReference = result.orderId || createdOrder?.reference || createdOrder?.id;
       setNotice(result.requiresVendorApproval
-        ? `Order ${result.order.reference || result.order.id} placed. It is waiting for vendor approval before production tracking.`
-        : `Order ${result.order.reference || result.order.id} placed. Stock is available, so the vendor can fulfill it without manufacturing.`);
+        ? `Order ${orderReference || "confirmed"} placed. It is waiting for vendor approval before production tracking.`
+        : `Order ${orderReference || "confirmed"} placed. Stock is available, so the vendor can fulfill it without manufacturing.`);
     } catch (requestError) {
       setError(requestError.message || "We could not place your order. Please try again.");
     } finally {
@@ -46,11 +51,95 @@ export function PaymentPage({ cart = [], setCart, catalogItems = [] }) {
     }
   };
 
+  const paymentMethods = [
+    { id: "card", label: "Credit or debit card", icon: <CreditCard className="h-5 w-5" />, desc: "Visa, Mastercard, Amex — securely processed" },
+    { id: "bank", label: "Bank transfer", icon: <Banknote className="h-5 w-5" />, desc: "Direct transfer, verified within 1 business day" },
+    { id: "cod", label: "Cash on delivery deposit", icon: <Truck className="h-5 w-5" />, desc: "20% deposit now, balance on delivery" },
+  ];
+
   return (
     <>
       <CheckoutHero title="Payment" subtitle="Choose a payment method. WoodVerse holds payment until vendors confirm readiness." active="Payment" back="/delivery" />
-      <section className="page-shell grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] gap-8 pb-16 max-lg:grid-cols-1">
-        <div className="grid gap-6"><Panel title="Payment Method" subtitle="Select how you want to complete this order."><PaymentOptions /></Panel><Panel title="Card Details" subtitle="Use test information for this prototype."><CheckoutGrid payment /></Panel></div>
+      <section className="page-shell grid grid-cols-[minmax(0,1fr)_minmax(320px,380px)] gap-8 pb-16 max-lg:grid-cols-1">
+        <div className="grid gap-6">
+          <Panel title="Payment Method" subtitle="Select how you want to complete this order.">
+            <div className="grid gap-3">
+              {paymentMethods.map((method) => (
+                <label
+                  key={method.id}
+                  className={`flex min-w-0 items-start gap-4 rounded-xl border p-4 transition-all duration-200 ${paymentMethod === method.id ? "border-forest bg-forest/5 ring-2 ring-forest/20" : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-slate-600 dark:hover:bg-slate-800/50"}`}
+                >
+                  <input
+                    type="radio"
+                    name="payment"
+                    checked={paymentMethod === method.id}
+                    onChange={() => setPaymentMethod(method.id)}
+                    className="mt-1 shrink-0 h-4 w-4 accent-forest focus:ring-forest/20"
+                  />
+                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-forest/10 text-forest dark:bg-forest/20 dark:text-emerald-200">{method.icon}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-slate-900 dark:text-slate-100">{method.label}</p>
+                    <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{method.desc}</p>
+                  </div>
+                  {paymentMethod === method.id && <CheckCircle2 className="h-5 w-5 shrink-0 text-forest" />}
+                </label>
+              ))}
+            </div>
+          </Panel>
+
+          {paymentMethod === "card" && (
+            <Panel title="Card Details" subtitle="Use test information for this prototype.">
+              <div className="grid gap-4">
+                <label className="grid min-w-0 gap-2 break-words font-semibold leading-snug text-slate-900 dark:text-slate-100">
+                  Card number
+                  <input className="min-h-10 min-w-0 rounded-lg border border-slate-200 bg-white px-4 py-3 outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 dark:border-slate-700 dark:bg-slate-800 dark:focus:border-forest dark:focus:ring-forest/30" placeholder="4242 4242 4242 4242" />
+                </label>
+                <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+                  <label className="grid min-w-0 gap-2 break-words font-semibold leading-snug text-slate-900 dark:text-slate-100">
+                    Expiry
+                    <input className="min-h-10 min-w-0 rounded-lg border border-slate-200 bg-white px-4 py-3 outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 dark:border-slate-700 dark:bg-slate-800 dark:focus:border-forest dark:focus:ring-forest/30" placeholder="MM/YY" />
+                  </label>
+                  <label className="grid min-w-0 gap-2 break-words font-semibold leading-snug text-slate-900 dark:text-slate-100">
+                    CVC
+                    <input className="min-h-10 min-w-0 rounded-lg border border-slate-200 bg-white px-4 py-3 outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 dark:border-slate-700 dark:bg-slate-800 dark:focus:border-forest dark:focus:ring-forest/30" placeholder="123" />
+                  </label>
+                </div>
+                <label className="grid min-w-0 gap-2 break-words font-semibold leading-snug text-slate-900 dark:text-slate-100">
+                  Name on card
+                  <input className="min-h-10 min-w-0 rounded-lg border border-slate-200 bg-white px-4 py-3 outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 dark:border-slate-700 dark:bg-slate-800 dark:focus:border-forest dark:focus:ring-forest/30" placeholder="John Silva" />
+                </label>
+              </div>
+            </Panel>
+          )}
+
+          {paymentMethod === "bank" && (
+            <Panel title="Bank Transfer Details" subtitle="Transfer the full amount to the account below.">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800/50">
+                <div className="grid gap-3 text-sm">
+                  <div className="flex justify-between"><span className="text-slate-500">Bank</span><strong className="text-slate-900 dark:text-slate-100">Bank of Ceylon</strong></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Account</span><strong className="text-slate-900 dark:text-slate-100 font-mono">1234 5678 9012 3456</strong></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Reference</span><strong className="text-slate-900 dark:text-slate-100 font-mono">WV-{Date.now().toString(36).toUpperCase()}</strong></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Amount</span><strong className="text-forest text-lg">{formatPrice(total)}</strong></div>
+                </div>
+                <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">Include the reference in your transfer. Orders are confirmed within 1 business day of receipt.</p>
+              </div>
+            </Panel>
+          )}
+
+          {paymentMethod === "cod" && (
+            <Panel title="Cash on Delivery" subtitle="Pay 20% deposit now, balance on delivery.">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800/50">
+                <div className="grid gap-3 text-sm">
+                  <div className="flex justify-between"><span className="text-slate-500">Deposit (20%)</span><strong className="text-slate-900 dark:text-slate-100">{formatPrice(Math.round(total * 0.2))}</strong></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Balance on delivery</span><strong className="text-slate-900 dark:text-slate-100">{formatPrice(Math.round(total * 0.8))}</strong></div>
+                  <div className="flex justify-between border-t border-slate-200 pt-3 dark:border-slate-700"><span className="text-slate-500">Total</span><strong className="text-forest text-lg">{formatPrice(total)}</strong></div>
+                </div>
+                <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">Deposit is paid online now. Remaining balance is collected by the delivery driver. Cash and card accepted on delivery.</p>
+              </div>
+            </Panel>
+          )}
+        </div>
+
         <OrderSummary
           subtotal={subtotal}
           cta={isPlacing ? "Placing order..." : confirmed ? "Order placed" : `Pay ${formatPrice(total)}`}
@@ -60,15 +149,11 @@ export function PaymentPage({ cart = [], setCart, catalogItems = [] }) {
           disabled={isPlacing || Boolean(confirmed)}
         />
         {confirmed?.pricing && (
-          <p className="text-sm text-slate-500 dark:text-stone-400">
+          <p className="mt-4 text-center text-sm text-slate-500 dark:text-slate-400">
             Charged amount confirmed by the server: {formatPrice(confirmed.pricing.total)}
           </p>
         )}
       </section>
     </>
   );
-}
-
-export function PaymentOptions() {
-  return <div className="grid gap-3">{["Credit or debit card", "Bank transfer", "Cash on delivery deposit"].map((item, index) => <label key={item} className="flex min-w-0 items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 leading-snug dark:border-slate-700 dark:bg-[#1d2422]"><input type="radio" name="payment" defaultChecked={index === 0} className="mt-1 shrink-0 accent-forest" /><CreditCard className="h-5 w-5 shrink-0 text-forest" /><span className="min-w-0 break-words">{item}</span></label>)}</div>;
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   Bell,
   CheckCircle2,
@@ -22,10 +22,10 @@ import { SettingsInput, SettingsSelect } from "./shared";
 
 export function VendorSettingsPage() {
   const defaultSettings = {
-    businessName: "Perera Artisan Works",
-    contactName: "Aruni Perera",
-    email: "aruni@pereraartisan.lk",
-    phone: "+94 77 412 8890",
+    businessName: "Demo Woodworks",
+    contactName: "Demo Vendor",
+    email: "vendor@woodverse.example",
+    phone: "+94 77 000 0000",
     language: "English",
     timezone: "Asia/Colombo",
     currency: "LKR",
@@ -163,7 +163,7 @@ export function VendorSettingsPage() {
         <section className="min-w-0">
           <VendorHeader onAction={setNotice} onNotifications={() => setNotice("Notifications are available from the Dashboard page.")} unreadCount={0} status={syncStatus} />
 
-          <div className="mx-auto grid w-full max-w-[1280px] gap-6 px-5 py-6 sm:px-8 lg:px-10">
+          <div className="mx-auto grid w-full max-w-[1280px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3">
               <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
               <h1 className="text-3xl font-semibold leading-tight text-[#202621]">Settings</h1>
@@ -176,8 +176,8 @@ export function VendorSettingsPage() {
               {notice}
             </div>
 
-            <form onSubmit={saveSettings} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-              <section className="grid gap-6">
+            <form onSubmit={saveSettings} className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+              <section className="grid gap-4">
                 <SettingsPanel icon={UserCog} title="Business Profile" detail="Visible identity for customers, suppliers, and administrators.">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <SettingsInput label="Business Name" value={settings.businessName} onChange={(value) => updateSetting("businessName", value)} />
@@ -207,7 +207,7 @@ export function VendorSettingsPage() {
                 </SettingsPanel>
               </section>
 
-              <aside className="grid content-start gap-6">
+              <aside className="grid content-start gap-4">
                 <SettingsPanel icon={ShieldCheck} title="Security" detail="Protect vendor profile, payouts, and integrations.">
                   <div className="grid gap-3">
                     <SettingsToggle title="Two-factor auth" detail="Require verification for account and payout changes." checked={settings.twoFactor} onChange={() => toggleSetting("twoFactor", "Two-factor auth")} compact />
@@ -244,7 +244,7 @@ export function VendorSettingsPage() {
                   </div>
                 </SettingsPanel>
 
-                <div className="grid gap-3 rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm">
+                <div className="grid gap-3 rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
                   <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
                     <Save className="h-4 w-4" />
                     Save Settings
@@ -259,9 +259,9 @@ export function VendorSettingsPage() {
                   </button>
                 </div>
 
-                <div className="grid gap-3 rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm">
+                <div className="grid gap-3 rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
                   <div className="flex items-start gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#eef4ef] text-[#115745]">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#eef4ef] text-[#115745]">
                       <Clock3 className="h-5 w-5" />
                     </span>
                     <div>
@@ -293,9 +293,9 @@ export function VendorSettingsPage() {
 
 export function SettingsPanel({ icon: Icon, title, detail, children }) {
   return (
-    <section className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
       <div className="mb-5 grid grid-cols-[40px_minmax(0,1fr)] gap-3">
-        <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#eef4ef] text-[#115745]">
+        <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#eef4ef] text-[#115745]">
           <Icon className="h-5 w-5" />
         </span>
         <div>
@@ -321,3 +321,4 @@ export function SettingsToggle({ title, detail, checked, onChange, compact = fal
     </button>
   );
 }
+

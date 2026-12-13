@@ -1,4 +1,4 @@
-import {
+﻿import {
   Bell,
   Boxes,
   CircleHelp,
@@ -40,7 +40,7 @@ export function SupplierSidebar({ active, onUnavailable }) {
             key={label}
             onClick={() => (href ? navigate(href) : onUnavailable?.(label))}
             aria-current={selected ? "page" : undefined}
-            className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 transition ${
+            className={`inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full px-4 transition ${
               selected
                 ? "bg-[#00614d] text-white"
                 : "text-[#d8c9b5] hover:bg-[#2d2616] hover:text-[#6ff4db]"
@@ -51,19 +51,19 @@ export function SupplierSidebar({ active, onUnavailable }) {
           </button>
         );
       })}
-      <button onClick={() => navigate("/supplier/support")} className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 transition ${active === "Support" ? "bg-[#00614d] text-white" : "text-[#c8bba8] hover:bg-[#2d2616] hover:text-[#6ff4db]"}`}>
+      <button onClick={() => navigate("/supplier/support")} className={`inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full px-4 transition ${active === "Support" ? "bg-[#00614d] text-white" : "text-[#c8bba8] hover:bg-[#2d2616] hover:text-[#6ff4db]"}`}>
         <CircleHelp className="h-4 w-4 shrink-0" strokeWidth={2.2} />
         <span className="whitespace-nowrap">{t("Support")}</span>
       </button>
-      <button onClick={() => navigate("/supplier/settings")} className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 transition ${active === "Settings" ? "bg-[#00614d] text-white" : "text-[#c8bba8] hover:bg-[#2d2616] hover:text-[#6ff4db]"}`}>
+      <button onClick={() => navigate("/supplier/settings")} className={`inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full px-4 transition ${active === "Settings" ? "bg-[#00614d] text-white" : "text-[#c8bba8] hover:bg-[#2d2616] hover:text-[#6ff4db]"}`}>
         <Settings className="h-4 w-4 shrink-0" strokeWidth={2.2} />
         <span className="whitespace-nowrap">{t("Settings")}</span>
       </button>
-      <button onClick={() => navigate("/supplier/shipments/new")} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-[#00614d] px-4 text-white transition hover:bg-[#08715c]">
+      <button onClick={() => navigate("/supplier/shipments/new")} className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full bg-[#00614d] px-4 text-white transition hover:bg-[#08715c]">
         <Plus className="h-4 w-4 shrink-0" strokeWidth={2.2} />
         <span className="whitespace-nowrap">{t("New Shipment")}</span>
       </button>
-      <button onClick={signOut} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[#e8a3a3] transition hover:bg-[#2d2616] hover:text-[#ff9b9b]">
+      <button onClick={signOut} className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full px-4 text-[#e8a3a3] transition hover:bg-[#2d2616] hover:text-[#ff9b9b]">
         <LogOut className="h-4 w-4 shrink-0" strokeWidth={2.2} />
         <span className="whitespace-nowrap">Log out</span>
       </button>
@@ -73,7 +73,7 @@ export function SupplierSidebar({ active, onUnavailable }) {
       <div className="px-5 pb-8 pt-4">
         <button onClick={() => navigate("/supplier")} className="text-left">
           <BrandLogo
-            imageClassName="h-10 w-10"
+            imageClassName="h-9 w-9"
             textClassName="text-[18px] text-[#6ff4db]"
             subtitle={t("Supplier Portal")}
             subtitleClassName="text-[13px] font-bold uppercase tracking-[0.22em] text-[#d8c9b5]"
@@ -110,15 +110,15 @@ export function SupplierSidebar({ active, onUnavailable }) {
           <Plus className="h-5 w-5" />
           {t("New Shipment")}
         </button>
-        <button onClick={() => navigate("/supplier/support")} className={`flex min-h-10 items-center gap-3 px-3 text-[15px] transition hover:text-[#6ff4db] ${active === "Support" ? "text-[#6ff4db]" : "text-[#c8bba8]"}`}>
+        <button onClick={() => navigate("/supplier/support")} className={`flex min-h-9 items-center gap-3 px-3 text-[15px] transition hover:text-[#6ff4db] ${active === "Support" ? "text-[#6ff4db]" : "text-[#c8bba8]"}`}>
           <CircleHelp className="h-4 w-4" />
           {t("Support")}
         </button>
-        <button onClick={() => navigate("/supplier/settings")} className={`flex min-h-10 items-center gap-3 px-3 text-[15px] transition hover:text-[#6ff4db] ${active === "Settings" ? "text-[#6ff4db]" : "text-[#c8bba8]"}`}>
+        <button onClick={() => navigate("/supplier/settings")} className={`flex min-h-9 items-center gap-3 px-3 text-[15px] transition hover:text-[#6ff4db] ${active === "Settings" ? "text-[#6ff4db]" : "text-[#c8bba8]"}`}>
           <Settings className="h-4 w-4" />
           {t("Settings")}
         </button>
-        <button onClick={signOut} className="mt-2 flex min-h-10 w-full items-center gap-3 border-t border-[#5b513f] px-3 pt-3 text-left text-[15px] text-[#e8a3a3] transition hover:text-[#ff9b9b]">
+        <button onClick={signOut} className="mt-2 flex min-h-9 w-full items-center gap-3 border-t border-[#5b513f] px-3 pt-3 text-left text-[15px] text-[#e8a3a3] transition hover:text-[#ff9b9b]">
           <LogOut className="h-4 w-4" />
           Log out
         </button>
@@ -127,3 +127,4 @@ export function SupplierSidebar({ active, onUnavailable }) {
     </>
   );
 }
+

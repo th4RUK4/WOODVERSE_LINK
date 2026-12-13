@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   Search,
   X,
@@ -35,7 +35,7 @@ export function ApprovalManagerModal({ approvals, onApprove, onReview, onClose }
           </button>
         </div>
 
-        <div className="grid gap-5 overflow-y-auto px-6 py-5">
+        <div className="grid gap-3 overflow-y-auto px-6 py-5">
           <section className="grid gap-3 sm:grid-cols-4">
             <ApprovalStat label="Total" value={approvals.length} />
             <ApprovalStat label="Pending" value={approvalCounts.Pending || 0} />
@@ -72,7 +72,7 @@ export function ApprovalManagerModal({ approvals, onApprove, onReview, onClose }
                   <tr key={item.id}>
                     <td className="px-5 py-4">
                       <span className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-3">
-                        <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#ffd7bd] font-extrabold text-[#202621]">{item.initials}</span>
+                        <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#ffd7bd] font-extrabold text-[#202621]">{item.initials}</span>
                         <span>
                           <strong className="block text-[#202621]">{item.name}</strong>
                           <span className="text-xs font-semibold text-[#66716b]">{item.email}</span>
@@ -93,7 +93,7 @@ export function ApprovalManagerModal({ approvals, onApprove, onReview, onClose }
                 ))}
               </tbody>
             </table>
-            {filteredApprovals.length === 0 && <p className="p-5 text-sm font-semibold text-[#66716b]">No approvals match this filter.</p>}
+            {filteredApprovals.length === 0 && <p className="p-3 text-sm font-semibold text-[#66716b]">No approvals match this filter.</p>}
           </div>
         </div>
       </section>
@@ -109,3 +109,4 @@ export function ApprovalStat({ label, value }) {
     </div>
   );
 }
+

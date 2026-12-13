@@ -3,10 +3,12 @@ import { productionStages } from "./seed.js";
 
 export function getOrderTone(status) {
   if (status === "Approved") return "bg-[#d9ecd8] text-[#2f6757]";
-  if (status === "Vendor Approval") return "bg-[#eef6fd] text-[#3d82bd]";
+  if (status === "Vendor Approval" || status === "Awaiting Approval") return "bg-[#eef6fd] text-[#3d82bd]";
   if (status === "Completed") return "bg-[#d9ecd8] text-[#2f6757]";
   if (status === "Awaiting Payment") return "bg-[#fff0cd] text-[#d2861d]";
   if (status === "Cancelled") return "bg-[#ece7df] text-[#66716b]";
+  if (status === "In Manufacturing") return "bg-[#eef6fd] text-[#3d82bd]";
+  if (status === "Ready for Delivery" || status === "Shipped") return "bg-[#e6f4ea] text-[#115745]";
   return "bg-[#ffd0a8] text-[#8b5633]";
 }
 

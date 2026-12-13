@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
   CheckCircle2,
   Clock3,
@@ -115,8 +115,8 @@ export function VendorQuotationsPage() {
         <section className="min-w-0">
           <VendorHeader onAction={setNotice} onNotifications={() => setNotice("Notifications are available from the Dashboard page.")} unreadCount={0} status="Quotes" />
 
-          <div className="mx-auto grid w-full max-w-[1480px] gap-6 px-5 py-6 sm:px-8 lg:px-10">
-            <section className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
+          <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
+            <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
                 <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
                 <h1 className="mt-2 text-3xl font-semibold leading-tight text-[#202621]">Quotations</h1>
@@ -146,7 +146,7 @@ export function VendorQuotationsPage() {
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {["All", "Draft", "Sent", "Approved", "Converted", "Expired"].map((item) => (
-                    <button key={item} onClick={() => setStatus(item)} className={`min-h-10 rounded-lg px-3 text-sm font-extrabold ${status === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
+                    <button key={item} onClick={() => setStatus(item)} className={`min-h-9 rounded-lg px-3 text-sm font-extrabold ${status === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
                       {item}
                     </button>
                   ))}
@@ -158,13 +158,13 @@ export function VendorQuotationsPage() {
               </div>
               <div className="divide-y divide-[#d9d5cd]">
                 {filteredQuotes.map((quote) => (
-                  <article key={quote.id} className="grid grid-cols-[0.9fr_1.3fr_1.4fr_1fr_1fr_1fr_1.4fr] items-center gap-4 px-5 py-5 text-sm max-xl:grid-cols-1 sm:px-6">
+                  <article key={quote.id} className="grid grid-cols-[0.9fr_1.3fr_1.4fr_1fr_1fr_1fr_1.4fr] items-center gap-4 px-5 py-3 text-sm max-xl:grid-cols-1 sm:px-6">
                     <strong className="text-[#202621]">{quote.id}</strong>
                     <span className="font-semibold">{quote.customer}</span>
                     <span className="font-semibold text-[#3d4541]">{quote.product}</span>
                     <span className="text-[#66716b]">{quote.validUntil}</span>
                     <strong>{quote.amount}</strong>
-                    <span className={`w-fit rounded-full px-3 py-2 text-xs font-extrabold uppercase ${getQuoteTone(quote.status)}`}>{quote.status}</span>
+                    <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${getQuoteTone(quote.status)}`}>{quote.status}</span>
                     <div className="flex flex-wrap gap-2">
                       <button onClick={() => openEditQuote(quote)} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-3 text-xs font-extrabold text-[#3d4541]">Edit</button>
                       <button onClick={() => updateQuoteStatus(quote, "Sent")} className="min-h-9 rounded-lg bg-[#eef4ef] px-3 text-xs font-extrabold text-[#115745]">Send</button>
@@ -173,10 +173,10 @@ export function VendorQuotationsPage() {
                   </article>
                 ))}
               </div>
-              {filteredQuotes.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-5 text-sm font-semibold text-[#66716b]">No quotations match this filter.</p>}
+              {filteredQuotes.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-[#66716b]">No quotations match this filter.</p>}
             </section>
 
-            <div className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm">
+            <div className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
               <span className="text-xs font-extrabold uppercase tracking-wide text-[#66716b]">Filtered Quote Value</span>
               <strong className="mt-1 block text-2xl text-[#202621]">LKR {totalValue.toLocaleString("en-US")}</strong>
             </div>
@@ -240,7 +240,7 @@ export function QuotationFormModal({ quote, onClose, onSubmit }) {
           </label>
         </div>
         <div className="sticky bottom-0 flex flex-wrap justify-end gap-3 border-t border-[#d9d5cd] bg-white px-5 py-4 sm:px-6">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
+          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
           <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
             <Save className="h-4 w-4" />
             {quote ? "Save Quotation" : "Create Quotation"}
@@ -250,3 +250,4 @@ export function QuotationFormModal({ quote, onClose, onSubmit }) {
     </ModalShell>
   );
 }
+

@@ -1,10 +1,10 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   ArrowRight,
   Mail,
   Send,
 } from "lucide-react";
-import { navigate } from "../../utils";
+import { navigate, apiRequest } from "../../utils";
 import { BrandLogo } from "../../components/BrandLogo";
 import { AuthField, AuthShell } from "./LoginPage";
 
@@ -14,34 +14,43 @@ export function ForgotPasswordPage() {
   return (
     <AuthShell>
       <form
-        onSubmit={(event) => {
+        onSubmit={async (event) => {
           event.preventDefault();
+          const formData = new FormData(event.currentTarget);
+          const email = String(formData.get("email") || "").trim();
+          if (!email) return;
+          try {
+            await apiRequest("/api/auth/forgot-password", {
+              method: "POST",
+              body: JSON.stringify({ email }),
+            });
+          } catch {}
           setSent(true);
         }}
-        className="flex min-h-[760px] flex-col px-16 py-16 max-lg:min-h-0 max-sm:px-7 max-sm:py-10"
+        className="flex min-h-[760px] flex-col px-16 py-12 max-lg:min-h-0 max-sm:px-7 max-sm:py-10"
       >
         <button type="button" onClick={() => navigate("/")} className="w-fit text-left">
           <BrandLogo imageClassName="h-12 w-12" textClassName="text-[34px] text-[#164f40] max-sm:text-3xl" />
         </button>
 
-        <div className="mt-9">
+        <div className="mt-4">
           <h1 className="break-words text-[34px] font-extrabold leading-tight tracking-normal text-[#151d28] max-sm:text-3xl">Forgot Password?</h1>
           <p className="mt-2 break-words text-base leading-relaxed text-[#4b514f]">
             Enter your email address and we will send reset instructions for your WoodVerse account.
           </p>
         </div>
 
-        <div className="mt-11 grid gap-7">
-          <AuthField label="Email Address" placeholder="name@company.com" type="email" autoComplete="email" icon={Mail} />
+        <div className="mt-4 grid gap-4">
+          <AuthField name="email" label="Email Address" placeholder="name@company.com" type="email" autoComplete="email" icon={Mail} />
         </div>
 
         {sent && (
-          <div className="mt-6 rounded-md border border-[#b9d8c8] bg-[#edf6ef] p-4 text-sm font-semibold leading-relaxed text-[#164f40]">
+          <div className="mt-3 rounded-md border border-[#b9d8c8] bg-[#edf6ef] p-4 text-sm font-semibold leading-relaxed text-[#164f40]">
             Password reset instructions have been sent to your email address.
           </div>
         )}
 
-        <button type="submit" className="mt-9 inline-flex min-h-[68px] w-full min-w-0 items-center justify-center gap-3 rounded-md bg-[#164f40] px-4 text-base font-bold text-white shadow-sm">
+        <button type="submit" className="mt-4 inline-flex min-h-[68px] w-full min-w-0 items-center justify-center gap-3 rounded-md bg-[#164f40] px-4 text-base font-bold text-white shadow-sm">
           <span>Send Reset Link</span>
           <ArrowRight className="h-6 w-6 shrink-0" />
         </button>
@@ -63,3 +72,4 @@ export function ForgotPasswordPage() {
     </AuthShell>
   );
 }
+

@@ -1,4 +1,4 @@
-import { formatLkrShort } from "./format.js";
+﻿import { formatLkrShort } from "./format.js";
 import { salesRanges } from "./seed.js";
 
 export function SalesChart({ range }) {
@@ -39,7 +39,7 @@ export function SalesChart({ range }) {
             return (
               <g key={tick}>
                 <line x1={padding.left} x2={padding.left + plotWidth} y1={y} y2={y} stroke="#ded8ce" strokeWidth="1" />
-                <text x={padding.left - 12} y={y + 4} textAnchor="end" className="fill-[#747a76] text-[11px] font-semibold">
+                <text x={padding.left - 12} y={y + 4} textAnchor="end" className="fill-[#747a76] text-\[10px\] font-semibold">
                   {formatLkrShort(tick)}
                 </text>
               </g>
@@ -56,7 +56,7 @@ export function SalesChart({ range }) {
               <line x1={point.x} x2={point.x} y1={point.y + 12} y2={padding.top + plotHeight} stroke="#d9d5cd" strokeDasharray="4 6" />
               <circle cx={point.x} cy={point.y} r="8" fill="white" stroke="#115745" strokeWidth="4" />
               <circle cx={point.x} cy={point.y} r="3" fill="#115745" />
-              <text x={point.x} y={point.y - 14} textAnchor="middle" className="fill-[#115745] text-[11px] font-bold">
+              <text x={point.x} y={point.y - 14} textAnchor="middle" className="fill-[#115745] text-\[10px\] font-bold">
                 {formatLkrShort(point.revenue)}
               </text>
               <text x={point.x} y={padding.top + plotHeight + 28} textAnchor="middle" className="fill-[#5f6964] text-[12px] font-bold">
@@ -102,3 +102,4 @@ export function DonutChart() {
     </svg>
   );
 }
+

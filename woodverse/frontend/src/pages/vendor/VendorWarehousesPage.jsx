@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Archive,
@@ -81,7 +81,7 @@ export function VendorWarehousesPage() {
         <section className="min-w-0">
           <VendorHeader onAction={setNotice} onNotifications={() => setNotice("Warehouse alerts are shown in dashboard notifications.")} unreadCount={0} status="Warehouses" />
 
-          <div className="mx-auto grid w-full max-w-[1480px] gap-6 px-5 py-6 sm:px-8 lg:px-10">
+          <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3">
               <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
               <h1 className="text-3xl font-semibold leading-tight text-[#202621]">Warehouses</h1>
@@ -99,14 +99,14 @@ export function VendorWarehousesPage() {
               <ProductStat icon={Archive} label="Free Space" value={`${availableSpace} slots`} />
             </section>
 
-            <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
-              <div className="grid gap-6">
+            <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+              <div className="grid gap-4">
                 <section className="grid gap-4 md:grid-cols-3">
                   {warehouses.map((warehouse) => {
                     const usage = getWarehouseUsage(warehouse);
                     const active = warehouse.id === activeWarehouseId;
                     return (
-                      <button key={warehouse.id} onClick={() => { setActiveWarehouseId(warehouse.id); setNotice(`${warehouse.name} opened.`); }} className={`rounded-xl border p-5 text-left shadow-sm ${active ? "border-[#115745] bg-[#f3faf4]" : "border-[#c2cac5] bg-white"}`}>
+                      <button key={warehouse.id} onClick={() => { setActiveWarehouseId(warehouse.id); setNotice(`${warehouse.name} opened.`); }} className={`rounded-xl border p-3 text-left shadow-sm ${active ? "border-[#115745] bg-[#f3faf4]" : "border-[#c2cac5] bg-white"}`}>
                         <div className="flex items-start justify-between gap-3">
                           <span className="grid h-11 w-11 place-items-center rounded-lg bg-[#eef4ef] text-[#115745]">
                             <Warehouse className="h-5 w-5" />
@@ -129,13 +129,13 @@ export function VendorWarehousesPage() {
                   })}
                 </section>
 
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm sm:p-6">
+                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
                   <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
                     <div>
                       <h2 className="text-xl font-semibold text-[#202621]">{activeWarehouse.name}</h2>
                       <p className="mt-1 text-sm leading-relaxed text-[#66716b]">{activeWarehouse.focus}</p>
                     </div>
-                    <select value={activeWarehouse.status} onChange={(event) => updateWarehouseStatus(activeWarehouse, event.target.value)} className={`min-h-10 rounded-lg border border-[#c4cbc7] bg-white px-3 text-xs font-extrabold uppercase outline-none ${getWarehouseTone(activeWarehouse.status)}`}>
+                    <select value={activeWarehouse.status} onChange={(event) => updateWarehouseStatus(activeWarehouse, event.target.value)} className={`min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-3 text-xs font-extrabold uppercase outline-none ${getWarehouseTone(activeWarehouse.status)}`}>
                       <option>Operational</option>
                       <option>Near Capacity</option>
                       <option>Maintenance</option>
@@ -143,13 +143,13 @@ export function VendorWarehousesPage() {
                     </select>
                   </div>
 
-                  <div className="mt-5 grid gap-4 md:grid-cols-3">
+                  <div className="mt-3 grid gap-4 md:grid-cols-3">
                     <WarehouseInfo label="Manager" value={activeWarehouse.manager} />
                     <WarehouseInfo label="Zones" value={`${activeWarehouse.zones} zones`} />
                     <WarehouseInfo label="Usage" value={`${getWarehouseUsage(activeWarehouse)}% full`} />
                   </div>
 
-                  <div className="mt-6 overflow-hidden rounded-lg border border-[#d9d5cd]">
+                  <div className="mt-3 overflow-hidden rounded-lg border border-[#d9d5cd]">
                     <div className="grid grid-cols-[1.2fr_.8fr_.8fr_1fr] bg-[#f3eee6] px-4 py-3 text-xs font-extrabold uppercase tracking-wide text-[#56605b] max-lg:hidden">
                       <span>Stored Item</span><span>Type</span><span>Qty</span><span>Status</span>
                     </div>
@@ -159,7 +159,7 @@ export function VendorWarehousesPage() {
                           <strong className="text-[#202621]">{item.name}</strong>
                           <span>{item.type}</span>
                           <span>{item.quantity} {item.unit}</span>
-                          <span className={`w-fit rounded-full px-3 py-2 text-xs font-extrabold uppercase ${getInventoryTone(item.status)}`}>{item.status}</span>
+                          <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${getInventoryTone(item.status)}`}>{item.status}</span>
                         </article>
                       ))}
                     </div>
@@ -167,14 +167,14 @@ export function VendorWarehousesPage() {
                 </section>
               </div>
 
-              <aside className="grid content-start gap-6">
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm sm:p-6">
+              <aside className="grid content-start gap-4">
+                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
                   <h2 className="text-xl font-semibold text-[#202621]">Schedule Stock Transfer</h2>
                   <p className="mt-1 text-sm text-[#66716b]">Move stock between warehouse locations when capacity or production needs change.</p>
-                  <form onSubmit={createTransfer} className="mt-5 grid gap-4">
+                  <form onSubmit={createTransfer} className="mt-3 grid gap-4">
                     <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
                       Item
-                      <select value={transferItemId} onChange={(event) => setTransferItemId(event.target.value)} className="min-h-11 rounded-lg border border-[#c4cbc7] bg-white px-3 font-semibold outline-none transition focus:border-[#115745]">
+                      <select value={transferItemId} onChange={(event) => setTransferItemId(event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-3 font-semibold outline-none transition focus:border-[#115745]">
                         {inventory.map((item) => (
                           <option key={item.id} value={item.id}>{item.name}</option>
                         ))}
@@ -189,7 +189,7 @@ export function VendorWarehousesPage() {
                   </form>
                 </section>
 
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm sm:p-6">
+                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
                   <h2 className="text-xl font-semibold text-[#202621]">Capacity Guidance</h2>
                   <div className="mt-4 grid gap-3">
                     {warehouses.map((warehouse) => {
@@ -223,3 +223,4 @@ export function WarehouseInfo({ label, value }) {
     </div>
   );
 }
+

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Building2,
@@ -85,7 +85,7 @@ export function VendorSuppliersPage() {
       linkedWork,
       status: "Requested",
       dueDate: getFutureDateLabel(5),
-      vendor: "Perera Artisan Works",
+      vendor: "Demo Woodworks",
       sentAt: "Just now",
     };
     const supplierRequest = {
@@ -123,8 +123,8 @@ export function VendorSuppliersPage() {
         <section className="min-w-0">
           <VendorHeader onAction={setNotice} onNotifications={() => setNotice("Supplier notifications are available from the Dashboard page.")} unreadCount={0} status="Suppliers" />
 
-          <div className="mx-auto grid w-full max-w-[1480px] gap-6 px-5 py-6 sm:px-8 lg:px-10">
-            <section className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
+          <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
+            <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
                 <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
                 <h1 className="mt-2 text-3xl font-semibold leading-tight text-[#202621]">Suppliers</h1>
@@ -142,9 +142,9 @@ export function VendorSuppliersPage() {
               <ProductStat icon={ClipboardList} label="Active Requests" value={String(activeRequests).padStart(2, "0")} />
             </section>
 
-            <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
-              <div className="grid gap-6">
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm sm:p-6">
+            <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+              <div className="grid gap-4">
+                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
                   <div className="mb-5">
                     <h2 className="text-xl font-semibold text-[#202621]">Supplier Directory</h2>
                     <p className="mt-1 text-sm text-[#66716b]">Approved material partners available to vendor production teams.</p>
@@ -163,7 +163,7 @@ export function VendorSuppliersPage() {
                           <p className="mt-2 text-sm leading-relaxed text-[#66716b]">{supplier.material} - {supplier.location} - lead time {supplier.leadTime}</p>
                           <p className="mt-2 text-xs font-bold uppercase text-[#66716b]">Rating {supplier.rating} / Contact {supplier.contact}</p>
                         </div>
-                        <button onClick={() => selectSupplier(supplier)} className={`min-h-10 rounded-lg px-4 text-sm font-extrabold ${selected ? "bg-[#d9ecd8] text-[#115745]" : "bg-[#115745] text-white"}`}>
+                        <button onClick={() => selectSupplier(supplier)} className={`min-h-9 rounded-lg px-4 text-sm font-extrabold ${selected ? "bg-[#d9ecd8] text-[#115745]" : "bg-[#115745] text-white"}`}>
                           {selected ? "Selected" : "Select"}
                         </button>
                       </article>
@@ -172,7 +172,7 @@ export function VendorSuppliersPage() {
                   </div>
                 </section>
 
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm sm:p-6">
+                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
                   <div className="mb-5">
                     <h2 className="text-xl font-semibold text-[#202621]">Material Requests</h2>
                     <p className="mt-1 text-sm text-[#66716b]">Track requests sent from vendor manufacturing needs to suppliers.</p>
@@ -188,7 +188,7 @@ export function VendorSuppliersPage() {
                           <span className="block font-bold text-[#202621]">{request.linkedWork}</span>
                           <span className="text-[#66716b]">Due {request.dueDate}</span>
                         </div>
-                        <select value={request.status} onChange={(event) => updateRequestStatus(request, event.target.value)} className="min-h-10 rounded-lg border border-[#c4cbc7] bg-white px-3 text-sm font-extrabold outline-none">
+                        <select value={request.status} onChange={(event) => updateRequestStatus(request, event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-3 text-sm font-extrabold outline-none">
                           <option>Requested</option>
                           <option>Supplier Confirmed</option>
                           <option>In Transit</option>
@@ -200,11 +200,11 @@ export function VendorSuppliersPage() {
                 </section>
               </div>
 
-              <aside className="grid content-start gap-6">
-                <section ref={requestFormRef} className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm sm:p-6">
+              <aside className="grid content-start gap-4">
+                <section ref={requestFormRef} className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
                   <h2 className="text-xl font-semibold text-[#202621]">Create Material Request</h2>
                   <p className="mt-1 text-sm text-[#66716b]">Selected supplier: <strong className="text-[#115745]">{preferredSupplier.name}</strong></p>
-                  <form onSubmit={createMaterialRequest} className="mt-5 grid gap-4">
+                  <form onSubmit={createMaterialRequest} className="mt-3 grid gap-4">
                     <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
                       Supplier
                       <select
@@ -213,7 +213,7 @@ export function VendorSuppliersPage() {
                           const supplier = vendorSupplierDirectory.find((item) => item.id === event.target.value);
                           if (supplier) selectSupplier(supplier);
                         }}
-                        className="min-h-11 rounded-lg border border-[#c4cbc7] bg-white px-3 font-semibold outline-none transition focus:border-[#115745]"
+                        className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-3 font-semibold outline-none transition focus:border-[#115745]"
                       >
                         {vendorSupplierDirectory.map((supplier) => (
                           <option key={supplier.id} value={supplier.id}>{supplier.name}</option>
@@ -230,7 +230,7 @@ export function VendorSuppliersPage() {
                   </form>
                 </section>
 
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm sm:p-6">
+                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
                   <h2 className="text-xl font-semibold text-[#202621]">Material Stock Watch</h2>
                   <p className="mt-1 text-sm leading-relaxed text-[#66716b]">Use this to decide whether production can start or a supplier request is needed.</p>
                   <div className="mt-4 grid gap-3">
@@ -258,7 +258,7 @@ export function VendorSuppliersPage() {
                           <p className="mt-3 leading-relaxed text-[#4d5651]">{decision.message}</p>
                           <button
                             onClick={() => prepareMaterialRequest(item)}
-                            className={`mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg px-3 text-sm font-extrabold ${decision.actionNeeded ? "bg-[#115745] text-white" : "border border-[#115745] bg-white text-[#115745]"}`}
+                            className={`mt-3 inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg px-3 text-sm font-extrabold ${decision.actionNeeded ? "bg-[#115745] text-white" : "border border-[#115745] bg-white text-[#115745]"}`}
                           >
                             <Send className="h-4 w-4" />
                             {decision.actionLabel} {decision.requestQuantity}
@@ -276,3 +276,4 @@ export function VendorSuppliersPage() {
     </main>
   );
 }
+

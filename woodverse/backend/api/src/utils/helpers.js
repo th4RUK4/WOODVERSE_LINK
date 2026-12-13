@@ -1,5 +1,7 @@
 export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export const asyncHandler = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
 // Checkout fees are a server decision. The browser used to send its own total, which
 // let a caller set their own price.
 export const DELIVERY_FEE = 7500;
@@ -142,6 +144,19 @@ export async function callAiService(aiServiceUrl, path, payload) {
 
 export function fallbackChatResponse(message = "") {
   const text = message.toLowerCase();
+  if ((text.includes("find") || text.includes("search") || text.includes("browse") || text.includes("show")) &&
+      (text.includes("furniture") || text.includes("teak") || text.includes("sofa") || text.includes("desk") || text.includes("table"))) {
+    const reply = text.includes("teak")
+      ? "For teak furniture, try the Linear Teak Desk, Teak Dining Bench, or Royal Majesty Set. Open Furniture and use the material filter to narrow the catalog. Are you shopping for dining or workspace?"
+      : "Open the Furniture catalog to browse available products. You can narrow the results by category, material, and price. What type of furniture are you looking for?";
+    return {
+      reply,
+      intent: "product_search",
+      confidence: 0.72,
+      source: "api-fallback",
+      suggestions: ["Dining furniture", "Workspace furniture", "Solid teak", "Check stock"],
+    };
+  }
   if (text.includes("stock") || text.includes("manufacture") || text.includes("production")) {
     return {
       reply: "If the product is not in stock, WoodVerse marks it as manufacture required and sends it for vendor approval before production tracking.",

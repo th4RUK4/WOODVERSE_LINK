@@ -1,19 +1,48 @@
+import { colors, semantic, spacing, radius, shadows, typography, breakpoints } from "./src/styles/design.js";
+
+function statusScale(status) {
+  return { DEFAULT: status.main, light: status.light, dark: status.dark };
+}
+
+/** @type {import('tailwindcss').Config} */
 export default {
   darkMode: "class",
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
       colors: {
-        forest: "#115745",
-        moss: "#2f6757",
-        wood: "#a96f35",
-        paper: "#f5f8fc",
-        ink: "#2d3940",
+        brand: colors.brand,
+        forest: colors.forest,
+        slate: colors.slate,
+        paper: semantic.paper,
+        wood: { DEFAULT: semantic.wood, hover: semantic.woodHover },
+        action: { DEFAULT: semantic.action, hover: semantic.actionHover },
+        ink: semantic.ink,
+        muted: semantic.muted,
+        line: semantic.line,
+        primary: semantic.action,
+        "primary-hover": semantic.actionHover,
+        accent: semantic.wood,
+        background: semantic.paper,
+        surface: colors.slate[100],
+        text: semantic.ink,
+        "text-muted": semantic.muted,
+        border: semantic.line,
+        success: statusScale(colors.success),
+        warning: statusScale(colors.warning),
+        error: statusScale(colors.error),
+        info: statusScale(colors.info),
       },
-      boxShadow: {
-        soft: "0 18px 38px rgba(25, 55, 72, 0.12)",
-        dark: "0 24px 60px rgba(0, 0, 0, 0.35)",
+      spacing,
+      borderRadius: radius,
+      boxShadow: shadows,
+      fontFamily: {
+        sans: typography.fontSans,
       },
+      fontSize: Object.fromEntries(
+        Object.entries(typography.sizes).map(([key, [size, { lineHeight }]]) => [key, [size, { lineHeight }]])
+      ),
+      screens: breakpoints,
     },
   },
   plugins: [],

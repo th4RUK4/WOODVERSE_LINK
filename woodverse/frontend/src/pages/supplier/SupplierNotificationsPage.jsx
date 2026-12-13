@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -112,32 +112,32 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
         <SupplierSidebar active="Notifications" onUnavailable={(label) => setNotice(`${label} section will be available soon.`)} />
 
         <section className="min-w-0">
-          <header className="flex min-h-20 items-center justify-between gap-5 border-b border-[#cfd4cf] bg-[#fbf8f1]/90 px-6 backdrop-blur dark:border-white/10 dark:bg-[#151d1b]/90 xl:px-10">
+          <header className="flex min-h-16 items-center justify-between gap-3 border-b border-[#cfd4cf] bg-[#fbf8f1]/90 px-6 backdrop-blur dark:border-white/10 dark:bg-[#151d1b]/90 xl:px-10">
             <label className="flex h-11 w-full max-w-[450px] min-w-0 items-center rounded-md border border-[#c8d0ca] bg-[#f7f3ec] px-3 text-[#7a8480] dark:border-white/10 dark:bg-[#202b28] dark:text-stone-400">
               <Search className="h-5 w-5 shrink-0" />
               <input className="min-w-0 flex-1 bg-transparent px-3 outline-none dark:text-stone-100" placeholder="Search notifications..." />
             </label>
             <div className="flex shrink-0 items-center gap-3">
-              <button onClick={() => setNotice("Language selector opened.")} className="grid h-10 w-10 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Language">
+              <button onClick={() => setNotice("Language selector opened.")} className="grid h-9 w-9 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Language">
                 <Globe2 className="h-5 w-5" />
               </button>
               <button
                 onClick={onToggleTheme}
-                className="grid h-10 w-10 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]"
+                className="grid h-9 w-9 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]"
                 aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
                 title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
               >
                 {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               </button>
-              <button onClick={() => setNotice("Unread notifications panel opened.")} className="relative grid h-10 w-10 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Unread notifications">
+              <button onClick={() => setNotice("Unread notifications panel opened.")} className="relative grid h-9 w-9 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Unread notifications">
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-[#d94d58]" />}
               </button>
             </div>
           </header>
 
-          <div className="mx-auto grid max-w-[1040px] gap-7 px-6 py-9 xl:px-10">
-            <section className="flex min-w-0 items-start justify-between gap-5 max-md:grid">
+          <div className="mx-auto grid max-w-[1040px] gap-4 px-6 py-9 xl:px-10">
+            <section className="flex min-w-0 items-start justify-between gap-3 max-md:grid">
               <div className="min-w-0">
                 <h1 className="break-words text-4xl font-extrabold leading-tight text-[#115745] dark:text-emerald-200">Notifications</h1>
                 <p className="mt-2 max-w-2xl text-lg leading-relaxed text-[#4d5651] dark:text-stone-300">Monitor purchase orders, shipment exceptions, compliance approvals, payment updates, and stock alerts.</p>
@@ -158,15 +158,15 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
               {notice}
             </div>
 
-            <section className="grid grid-cols-4 gap-5 max-xl:grid-cols-2 max-sm:grid-cols-1">
+            <section className="grid grid-cols-4 gap-3 max-xl:grid-cols-2 max-sm:grid-cols-1">
               <NotificationStat icon={Bell} label="Unread" value={String(unreadCount).padStart(2, "0")} />
               <NotificationStat icon={AlertTriangle} label="Critical" value="01" warning />
               <NotificationStat icon={Truck} label="Shipment Alerts" value="02" />
               <NotificationStat icon={ClipboardList} label="Material Requests" value={String(materialRequestCount).padStart(2, "0")} />
             </section>
 
-            <section className="grid grid-cols-[minmax(0,1fr)_300px] gap-6 max-xl:grid-cols-1">
-              <div className="grid gap-5">
+            <section className="grid grid-cols-[minmax(0,1fr)_300px] gap-4 max-xl:grid-cols-1">
+              <div className="grid gap-3">
                 <div className="flex flex-wrap gap-3 rounded-lg border border-[#cbd2cd] bg-[#fbf8f1] p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
                   {["All", "Critical", "Material Request", "Purchase Order", "Shipment", "Materials", "Payment"].map((filter) => (
                     <button key={filter} onClick={() => setActiveFilter(filter)} className={`min-h-9 rounded-full border px-4 text-sm font-semibold ${activeFilter === filter ? "border-[#115745] bg-white text-[#115745] dark:border-emerald-200 dark:bg-[#202b28] dark:text-emerald-200" : "border-[#cbd2cd] bg-[#e9e5dc] text-[#4d5651] dark:border-white/10 dark:bg-[#202b28] dark:text-stone-300"}`}>
@@ -180,7 +180,7 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
                     const Icon = item.icon;
                     const read = readIds.includes(item.id);
                     return (
-                      <article key={item.id} className={`grid grid-cols-[52px_minmax(0,1fr)_auto] gap-4 rounded-lg border p-5 shadow-sm max-sm:grid-cols-1 ${read ? "border-[#d8d6cf] bg-white/70 opacity-75 dark:border-white/10 dark:bg-[#18211f]/70" : "border-[#cbd2cd] bg-white dark:border-white/10 dark:bg-[#18211f]"}`}>
+                      <article key={item.id} className={`grid grid-cols-[52px_minmax(0,1fr)_auto] gap-4 rounded-lg border p-3 shadow-sm max-sm:grid-cols-1 ${read ? "border-[#d8d6cf] bg-white/70 opacity-75 dark:border-white/10 dark:bg-[#18211f]/70" : "border-[#cbd2cd] bg-white dark:border-white/10 dark:bg-[#18211f]"}`}>
                         <span className={`grid h-12 w-12 place-items-center rounded-full ${item.tone}`}>
                           <Icon className="h-6 w-6" />
                         </span>
@@ -195,10 +195,10 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
                           <p className="mt-3 text-sm font-semibold text-[#68716c] dark:text-stone-400">{item.time}</p>
                         </div>
                         <div className="flex items-start gap-2">
-                          <button onClick={() => markRead(item.id)} disabled={read} className="min-h-10 rounded-md border border-[#cbd2cd] bg-white px-3 text-sm font-bold text-[#115745] disabled:text-[#9aa39e] dark:border-white/10 dark:bg-[#202b28] dark:text-emerald-200 dark:disabled:text-stone-500">
+                          <button onClick={() => markRead(item.id)} disabled={read} className="min-h-9 rounded-md border border-[#cbd2cd] bg-white px-3 text-sm font-bold text-[#115745] disabled:text-[#9aa39e] dark:border-white/10 dark:bg-[#202b28] dark:text-emerald-200 dark:disabled:text-stone-500">
                             {read ? "Read" : "Mark Read"}
                           </button>
-                          <button onClick={() => openNotification(item)} className="grid h-10 w-10 place-items-center rounded-md bg-[#115745] text-white" aria-label={`Open ${item.type}`}>
+                          <button onClick={() => openNotification(item)} className="grid h-9 w-9 place-items-center rounded-md bg-[#115745] text-white" aria-label={`Open ${item.type}`}>
                             <ArrowRight className="h-4 w-4" />
                           </button>
                         </div>
@@ -208,10 +208,10 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
                 </div>
               </div>
 
-              <aside className="grid h-fit gap-6">
-                <article className="rounded-lg border border-[#cbd2cd] bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
+              <aside className="grid h-fit gap-4">
+                <article className="rounded-lg border border-[#cbd2cd] bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
                   <h2 className="text-xl font-extrabold text-[#115745] dark:text-emerald-200">Alert Channels</h2>
-                  <div className="mt-5 grid gap-3">
+                  <div className="mt-3 grid gap-3">
                     {[
                       ["Email digest", "Enabled"],
                       ["Shipment SMS alerts", "Enabled"],
@@ -226,7 +226,7 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
                   </div>
                 </article>
 
-                <article className="rounded-lg border border-[#cbd2cd] bg-[#e9e5dc] p-6 shadow-sm dark:border-white/10 dark:bg-[#202b28]">
+                <article className="rounded-lg border border-[#cbd2cd] bg-[#e9e5dc] p-4 shadow-sm dark:border-white/10 dark:bg-[#202b28]">
                   <h2 className="mb-5 font-extrabold uppercase text-[#39433f] dark:text-stone-100">Response SLA</h2>
                   <SupplierProgress label="Critical alerts" value="18 min avg" percent="72%" />
                   <SupplierProgress label="PO reviews" value="2.4 hrs avg" percent="54%" />
@@ -243,7 +243,7 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
 
 export function NotificationStat({ icon: Icon, label, value, warning = false }) {
   return (
-    <article className="rounded-lg border border-[#cbd2cd] bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
+    <article className="rounded-lg border border-[#cbd2cd] bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
       <div className="flex items-center gap-4">
         <span className={`grid h-12 w-12 place-items-center rounded-full ${warning ? "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-200" : "bg-emerald-100 text-[#115745] dark:bg-emerald-950/40 dark:text-emerald-200"}`}>
           <Icon className="h-6 w-6" />
@@ -256,3 +256,4 @@ export function NotificationStat({ icon: Icon, label, value, warning = false }) 
     </article>
   );
 }
+

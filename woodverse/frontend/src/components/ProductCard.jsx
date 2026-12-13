@@ -1,14 +1,15 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Bell, Heart, ShoppingCart } from "lucide-react";
 import { CroppedImage } from "./CroppedImage";
+import { Button } from "./ui/Button";
+import { Card } from "./ui/Card";
 import { formatPrice, navigate } from "../utils";
 import { isRestockAlerted, isWishlisted, toggleRestockAlert, toggleWishlist } from "../lib/wishlist";
 
-const generated = {
-  desk: "from-[#c8945b] via-[#8d5932] to-[#d8e1de]",
-  stool: "from-[#dcb374] via-[#8d5c34] to-[#cbd8dc]",
-  gift: "from-[#7c4a2e] to-[#c9904d]",
-  shelf: "from-[#a96f35] via-[#4d3427] to-[#cbd8dc]",
+const stockConfig = {
+  in:  { bg: "bg-brand-400",  text: "text-slate-900" },
+  low: { bg: "bg-amber-500",  text: "text-white" },
+  out: { bg: "bg-slate-500",  text: "text-white" },
 };
 
 export function ProductMedia({ product }) {
@@ -21,8 +22,8 @@ export function ProductMedia({ product }) {
   }
 
   return (
-    <div className={`grid h-full place-items-center bg-gradient-to-br ${generated[product.generated] || generated.gift}`}>
-      <span className="grid h-20 w-20 place-items-center rounded-full bg-white/80 text-xl font-extrabold text-forest shadow-soft">
+    <div className="grid h-full place-items-center bg-slate-100 dark:bg-slate-800">
+      <span className="grid h-20 w-20 place-items-center rounded-full bg-white/80 text-xl font-medium text-brand-400 dark:bg-slate-700/80 dark:text-brand-300">
         {product.name.split(" ").map((word) => word[0]).join("").slice(0, 2)}
       </span>
     </div>
@@ -30,73 +31,71 @@ export function ProductMedia({ product }) {
 }
 
 export function ProductCard({ product, onAdd }) {
-  const [saved, setSaved] = useState(() => isWishlisted(product.id));
-  const [alerted, setAlerted] = useState(() => isRestockAlerted(product.id));
-  const stockClass = {
-    in: "bg-emerald-600",
-    low: "bg-amber-500",
-    out: "bg-rose-500",
-  }[product.stockType];
+  const [saved, setSaved] = useState(() => isWishlisted(product.id, product.slugId));
+  const [alerted, setAlerted] = useState(() => isRestockAlerted(product.id, product.slugId));
 
-  const stockActionLabel = product.stockType === "out"
-    ? `Notify me when ${product.name} is available`
-    : `Add ${product.name} to cart`;
+  const stock = stockConfig[product.stockType];
+  const isOut = product.stockType === "out";
 
   return (
-    <article className="grid h-full grid-rows-[auto_1fr] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-[#202624]">
-      <div className="relative h-48 overflow-hidden bg-slate-200 dark:bg-slate-800 sm:h-52 lg:h-56">
+    <Card variant="interactive" className="group flex h-full flex-col overflow-hidden">
+      <div className="relative aspect-[3/2] overflow-hidden bg-slate-100 dark:bg-slate-800">
         <button onClick={() => navigate(`/products/${product.id}`)} className="block h-full w-full text-left" aria-label={`View details for ${product.name}`}>
           <ProductMedia product={product} />
         </button>
+
         <button
           onClick={() => setSaved(toggleWishlist(product))}
-          className={`absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full shadow ${saved ? "bg-rose-500 text-white" : "bg-white text-wood"}`}
+          className={`absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full shadow-md transition-colors ${saved ? "bg-red-500 text-white" : "bg-white/90 text-brand-400 dark:bg-slate-800/90 dark:text-brand-300"} hover:bg-line/50 dark:hover:bg-line/30`}
           aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
           aria-pressed={saved}
         >
-          <Heart className="h-4 w-4" fill={saved ? "currentColor" : "none"} />
+          <Heart className="h-5 w-5" fill={saved ? "currentColor" : "none"} strokeWidth={saved ? 0 : 2} />
         </button>
-        <span className={`absolute bottom-3 left-3 rounded-sm px-2 py-1 text-[11px] font-extrabold uppercase text-white ${stockClass}`}>
+
+        <span className={`absolute bottom-3 left-3 rounded-md px-2 py-0.5 text-[10px] font-medium ${stock.bg} ${stock.text}`}>
           {product.stock}
         </span>
       </div>
-      <div className="flex min-h-64 flex-col p-5 sm:min-h-72 sm:p-6">
+
+      <div className="flex flex-1 flex-col p-4">
         <button onClick={() => navigate(`/products/${product.id}`)} className="text-left">
-          <h3 className="break-words text-[17px] font-semibold leading-snug text-slate-600 transition hover:text-forest dark:text-stone-100 dark:hover:text-emerald-200">{product.name}</h3>
+          <h3 className="break-words text-base font-medium leading-snug text-ink transition-colors group-hover:text-brand-400 dark:text-brand-50 dark:group-hover:text-brand-300">{product.name}</h3>
         </button>
-        <p className="mt-1 break-words text-sm uppercase leading-snug text-slate-500 dark:text-stone-400">Vendor: {product.vendor}</p>
+
+        <p className="mt-2 text-sm text-muted">Vendor: {product.vendor}</p>
+
         {product.description && (
-          <p className="mt-3 line-clamp-3 break-words text-sm leading-relaxed text-slate-600 dark:text-stone-300">
-            {product.description}
-          </p>
+          <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted">{product.description}</p>
         )}
+
         <div className="mt-3 flex min-h-7 flex-wrap gap-1.5">
           {product.tags.map((tag) => (
-            <span key={tag} className="rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] text-slate-600 dark:border-slate-600 dark:bg-slate-800 dark:text-stone-300">
-              {tag}
-            </span>
+            <span key={tag} className="rounded-md border border-line/30 bg-line/50 px-2 py-0.5 text-[11px] font-medium text-muted dark:bg-line/30 dark:border-line/20">{tag}</span>
           ))}
         </div>
-        <div className="mt-auto flex items-center justify-between gap-3 pt-6">
-          <strong className="min-w-0 break-words text-[17px] leading-tight text-forest dark:text-emerald-200">{formatPrice(product.price)}</strong>
+
+        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+          <strong className="min-w-0 break-words text-lg leading-tight text-brand-400 dark:text-brand-300">{formatPrice(product.price)}</strong>
+
           <div className="flex gap-2">
             <button
               onClick={() => {
-                if (product.stockType === "out") {
+                if (isOut) {
                   setAlerted(toggleRestockAlert(product));
                   return;
                 }
                 onAdd?.(product);
               }}
-              className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg text-white ${product.stockType === "out" ? "bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-stone-300" : "bg-forest"}`}
-              aria-label={alerted ? `Cancel restock alert for ${product.name}` : stockActionLabel}
-              aria-pressed={product.stockType === "out" ? alerted : undefined}
+              className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg transition-colors ${isOut ? "bg-slate-100 text-slate-400 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-500" : "bg-brand-400 text-slate-900 hover:bg-brand-300 dark:bg-brand-400 dark:hover:bg-brand-300"}`}
+              aria-label={isOut ? (alerted ? `Cancel restock alert for ${product.name}` : `Notify me when ${product.name} is available`) : `Add ${product.name} to cart`}
+              aria-pressed={isOut ? alerted : undefined}
             >
-              {product.stockType === "out" ? <Bell className="h-5 w-5" fill={alerted ? "currentColor" : "none"} /> : <ShoppingCart className="h-5 w-5" />}
+              {isOut ? <Bell className="h-5 w-5" fill={alerted ? "currentColor" : "none"} strokeWidth={alerted ? 0 : 2} /> : <ShoppingCart className="h-5 w-5" />}
             </button>
           </div>
         </div>
       </div>
-    </article>
+    </Card>
   );
 }

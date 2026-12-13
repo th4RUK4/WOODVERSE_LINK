@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   EllipsisVertical,
   Globe2,
@@ -35,7 +35,7 @@ export function SupplierMaterialsPage({ theme, onToggleTheme }) {
       name: "Grade A Teak Log",
       grade: "Grade A",
       status: "In Stock",
-      image: "/assets/material-teak-log.png",
+      image: "/assets/material-teak-log.webp",
       price: "LKR 450,000 / m3",
       qty: "124.50 m3",
       percent: "82%",
@@ -46,7 +46,7 @@ export function SupplierMaterialsPage({ theme, onToggleTheme }) {
       name: "Mahogany Planks",
       grade: "Grade B",
       status: "Low Stock",
-      image: "/assets/material-mahogany-planks.png",
+      image: "/assets/material-mahogany-planks.webp",
       price: "LKR 380,000 / m3",
       qty: "12.20 m3",
       percent: "22%",
@@ -57,7 +57,7 @@ export function SupplierMaterialsPage({ theme, onToggleTheme }) {
       name: "Satinwood Slabs",
       grade: "Prime",
       status: "In Stock",
-      image: "/assets/material-satinwood-slabs.png",
+      image: "/assets/material-satinwood-slabs.webp",
       price: "LKR 520,000 / m3",
       qty: "45.00 m3",
       percent: "58%",
@@ -68,7 +68,7 @@ export function SupplierMaterialsPage({ theme, onToggleTheme }) {
       name: "Premium Rosewood",
       grade: "Grade A",
       status: "In Stock",
-      image: "/assets/material-premium-rosewood.png",
+      image: "/assets/material-premium-rosewood.webp",
       price: "LKR 610,000 / m3",
       qty: "88.25 m3",
       percent: "74%",
@@ -92,7 +92,7 @@ export function SupplierMaterialsPage({ theme, onToggleTheme }) {
       name,
       grade: formData.get("grade").trim(),
       status,
-      image: "/assets/material-teak-log.png",
+      image: "/assets/material-teak-log.webp",
       price: `LKR ${new Intl.NumberFormat("en-LK").format(unitPrice)} / m3`,
       qty: `${qty} m3`,
       percent: status === "Low Stock" ? "24%" : "68%",
@@ -186,31 +186,31 @@ export function SupplierMaterialsPage({ theme, onToggleTheme }) {
         <SupplierSidebar active="Materials" onUnavailable={(label) => setNotice(`${label} section will be available soon.`)} />
 
         <section className="min-w-0">
-          <header className="flex min-h-20 items-center justify-between gap-5 border-b border-[#cfd4cf] bg-[#fbf8f1]/90 px-6 backdrop-blur dark:border-white/10 dark:bg-[#151d1b]/90 xl:px-10">
+          <header className="flex min-h-16 items-center justify-between gap-3 border-b border-[#cfd4cf] bg-[#fbf8f1]/90 px-6 backdrop-blur dark:border-white/10 dark:bg-[#151d1b]/90 xl:px-10">
             <label className="flex h-11 w-full max-w-[450px] min-w-0 items-center rounded-md border border-[#c8d0ca] bg-[#f7f3ec] px-3 text-[#7a8480] dark:border-white/10 dark:bg-[#202b28] dark:text-stone-400">
               <Search className="h-5 w-5 shrink-0" />
               <input className="min-w-0 flex-1 bg-transparent px-3 outline-none dark:text-stone-100" placeholder="Search catalog by species or grade..." />
             </label>
             <div className="flex shrink-0 items-center gap-3">
-              <button onClick={() => setNotice("Language selector opened.")} className="grid h-10 w-10 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Language">
+              <button onClick={() => setNotice("Language selector opened.")} className="grid h-9 w-9 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Language">
                 <Globe2 className="h-5 w-5" />
               </button>
               <button
                 onClick={onToggleTheme}
-                className="grid h-10 w-10 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]"
+                className="grid h-9 w-9 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]"
                 aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
                 title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
               >
                 {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               </button>
-              <button onClick={() => navigate("/supplier/apps")} className="grid h-10 w-10 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Apps">
+              <button onClick={() => navigate("/supplier/apps")} className="grid h-9 w-9 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Apps">
                 <Grid3X3 className="h-5 w-5" />
               </button>
             </div>
           </header>
 
-          <div className="mx-auto grid max-w-[1040px] gap-7 px-6 py-9 xl:px-10">
-            <section className="flex min-w-0 items-start justify-between gap-5 max-md:grid">
+          <div className="mx-auto grid max-w-[1040px] gap-4 px-6 py-9 xl:px-10">
+            <section className="flex min-w-0 items-start justify-between gap-3 max-md:grid">
               <div className="min-w-0">
                 <h1 className="break-words text-4xl font-extrabold leading-tight text-[#115745] dark:text-emerald-200">Timber Inventory</h1>
                 <p className="mt-2 max-w-2xl text-lg leading-relaxed text-[#4d5651] dark:text-stone-300">Manage your raw material stock and pricing for the marketplace.</p>
@@ -250,7 +250,7 @@ export function SupplierMaterialsPage({ theme, onToggleTheme }) {
             </div>
 
             {showBulkUpdate && (
-              <section className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-5 rounded-lg border border-[#cbd2cd] bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#18211f] max-md:grid-cols-1">
+              <section className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 rounded-lg border border-[#cbd2cd] bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f] max-md:grid-cols-1">
                 <label className="grid min-w-0 gap-2">
                   <span className="text-sm font-bold text-[#39433f] dark:text-stone-100">Bulk price adjustment percentage</span>
                   <input
@@ -271,7 +271,7 @@ export function SupplierMaterialsPage({ theme, onToggleTheme }) {
             )}
 
             {showNewMaterial && (
-              <form onSubmit={addMaterial} className="grid grid-cols-4 gap-5 rounded-lg border border-[#cbd2cd] bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#18211f] max-lg:grid-cols-2 max-sm:grid-cols-1">
+              <form onSubmit={addMaterial} className="grid grid-cols-4 gap-3 rounded-lg border border-[#cbd2cd] bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f] max-lg:grid-cols-2 max-sm:grid-cols-1">
                 <SupplierProfileField label="Material name" name="name" defaultValue="Nedun Boards" />
                 <SupplierProfileField label="Grade" name="grade" defaultValue="Grade A" />
                 <SupplierProfileField label="Unit price (LKR / m3)" name="unitPrice" type="number" defaultValue="295000" />
@@ -292,18 +292,18 @@ export function SupplierMaterialsPage({ theme, onToggleTheme }) {
 
             {editingMaterial && (
               <div className="fixed inset-0 z-50 grid place-items-center bg-[#111816]/60 p-4">
-                <form onSubmit={saveMaterialEdit} className="grid max-h-[92vh] w-full max-w-[940px] grid-cols-[180px_minmax(0,1fr)] gap-5 overflow-y-auto rounded-lg border border-[#cbd2cd] bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#18211f] max-md:grid-cols-1">
+                <form onSubmit={saveMaterialEdit} className="grid max-h-[92vh] w-full max-w-[940px] grid-cols-[180px_minmax(0,1fr)] gap-3 overflow-y-auto rounded-lg border border-[#cbd2cd] bg-white p-4 shadow-2xl dark:border-white/10 dark:bg-[#18211f] max-md:grid-cols-1">
                   <input type="hidden" name="materialId" value={editingMaterial.id} />
                   <div className="overflow-hidden rounded-md border border-[#cbd2cd] bg-[#e9e5dc] dark:border-white/10">
                     <img src={editingMaterial.image} alt={editingMaterial.name} className="h-44 w-full object-cover" />
                   </div>
-                  <div className="grid grid-cols-3 gap-5 max-lg:grid-cols-2 max-sm:grid-cols-1">
+                  <div className="grid grid-cols-3 gap-3 max-lg:grid-cols-2 max-sm:grid-cols-1">
                     <div className="flex min-w-0 items-start justify-between gap-3 sm:col-span-2 lg:col-span-3">
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-[#68716c] dark:text-stone-400">Edit material</p>
                         <h2 className="break-words text-2xl font-extrabold text-[#115745] dark:text-emerald-200">{editingMaterial.name}</h2>
                       </div>
-                      <button type="button" onClick={() => setEditingMaterialId(null)} className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-[#cbd2cd] bg-white dark:border-white/10 dark:bg-[#202b28]" aria-label="Close material editor">
+                      <button type="button" onClick={() => setEditingMaterialId(null)} className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-[#cbd2cd] bg-white dark:border-white/10 dark:bg-[#202b28]" aria-label="Close material editor">
                         <X className="h-5 w-5" />
                       </button>
                     </div>
@@ -335,14 +335,14 @@ export function SupplierMaterialsPage({ theme, onToggleTheme }) {
 
             {updatingMaterial && (
               <div className="fixed inset-0 z-50 grid place-items-center bg-[#111816]/60 p-4">
-                <form onSubmit={saveMaterialStockUpdate} className="grid max-h-[92vh] w-full max-w-[760px] grid-cols-4 gap-5 overflow-y-auto rounded-lg border border-[#cbd2cd] bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#18211f] max-lg:grid-cols-2 max-sm:grid-cols-1">
+                <form onSubmit={saveMaterialStockUpdate} className="grid max-h-[92vh] w-full max-w-[760px] grid-cols-4 gap-3 overflow-y-auto rounded-lg border border-[#cbd2cd] bg-white p-4 shadow-2xl dark:border-white/10 dark:bg-[#18211f] max-lg:grid-cols-2 max-sm:grid-cols-1">
                   <input type="hidden" name="materialId" value={updatingMaterial.id} />
                   <div className="flex min-w-0 items-start justify-between gap-3 lg:col-span-4 max-lg:col-span-2 max-sm:col-span-1">
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-[#39433f] dark:text-stone-100">Updating material</p>
                       <h2 className="mt-2 break-words text-2xl font-extrabold text-[#115745] dark:text-emerald-200">{updatingMaterial.name}</h2>
                     </div>
-                    <button type="button" onClick={() => setUpdatingMaterialId(null)} className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-[#cbd2cd] bg-white dark:border-white/10 dark:bg-[#202b28]" aria-label="Close stock updater">
+                    <button type="button" onClick={() => setUpdatingMaterialId(null)} className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-[#cbd2cd] bg-white dark:border-white/10 dark:bg-[#202b28]" aria-label="Close stock updater">
                       <X className="h-5 w-5" />
                     </button>
                   </div>
@@ -372,29 +372,29 @@ export function SupplierMaterialsPage({ theme, onToggleTheme }) {
                 ))}
               </div>
               <div className="flex rounded-md bg-[#e9e5dc] p-1 dark:bg-[#202b28]">
-                <button onClick={() => setViewMode("grid")} className={`grid h-10 w-10 place-items-center rounded-md ${viewMode === "grid" ? "bg-[#2f6757] text-white" : "text-[#4d5651] dark:text-stone-300"}`} aria-label="Grid view">
+                <button onClick={() => setViewMode("grid")} className={`grid h-9 w-9 place-items-center rounded-md ${viewMode === "grid" ? "bg-[#2f6757] text-white" : "text-[#4d5651] dark:text-stone-300"}`} aria-label="Grid view">
                   <LayoutGrid className="h-5 w-5" />
                 </button>
-                <button onClick={() => setViewMode("list")} className={`grid h-10 w-10 place-items-center rounded-md ${viewMode === "list" ? "bg-[#2f6757] text-white" : "text-[#4d5651] dark:text-stone-300"}`} aria-label="List view">
+                <button onClick={() => setViewMode("list")} className={`grid h-9 w-9 place-items-center rounded-md ${viewMode === "list" ? "bg-[#2f6757] text-white" : "text-[#4d5651] dark:text-stone-300"}`} aria-label="List view">
                   <LayoutList className="h-5 w-5" />
                 </button>
               </div>
             </section>
 
-            <section className={viewMode === "grid" ? "grid grid-cols-3 gap-6 max-xl:grid-cols-2 max-sm:grid-cols-1" : "grid gap-4"}>
+            <section className={viewMode === "grid" ? "grid grid-cols-3 gap-4 max-xl:grid-cols-2 max-sm:grid-cols-1" : "grid gap-4"}>
               {materials.map((material) => (
                 <MaterialCard key={material.id} material={material} viewMode={viewMode} onEdit={() => openMaterialEditor(material)} onUpdate={() => openMaterialUpdater(material)} />
               ))}
             </section>
 
-            <section className="grid grid-cols-3 gap-6 max-xl:grid-cols-1">
-              <article className="relative overflow-hidden rounded-lg bg-[#2f6757] p-7 text-white shadow-soft">
-                <Wallet className="absolute bottom-5 right-6 h-10 w-10 rounded-full bg-white/15 p-2 text-white/80" />
+            <section className="grid grid-cols-3 gap-4 max-xl:grid-cols-1">
+              <article className="relative overflow-hidden rounded-lg bg-[#2f6757] p-4 text-white shadow-soft">
+                <Wallet className="absolute bottom-5 right-6 h-9 w-9 rounded-full bg-white/15 p-2 text-white/80" />
                 <p className="text-sm font-semibold text-white/75">Total Inventory Value</p>
-                <strong className="mt-3 block text-4xl leading-tight">{formatLkrCompact(totalInventoryValue)}</strong>
+                <strong className="mt-2 block text-3xl leading-tight">{formatLkrCompact(totalInventoryValue)}</strong>
                 <p className="mt-3 text-sm font-bold">{materials.length} active materials</p>
               </article>
-              <article className="rounded-lg border border-[#cbd2cd] bg-white p-7 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
+              <article className="rounded-lg border border-[#cbd2cd] bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
                 <div className="mb-6 flex justify-between gap-4">
                   <p className="font-semibold text-[#68716c] dark:text-stone-400">Low Stock Alerts</p>
                   <span className="rounded bg-rose-100 px-2 py-1 text-xs font-extrabold uppercase text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">Critical</span>
@@ -402,10 +402,10 @@ export function SupplierMaterialsPage({ theme, onToggleTheme }) {
                 <strong className="text-3xl text-[#d94d58]">{lowStockCount} {lowStockCount === 1 ? "Material" : "Materials"}</strong>
                 <p className="mt-2 leading-relaxed text-[#4d5651] dark:text-stone-300">{lowStockCount ? "Requires immediate update to avoid stockout." : "No immediate stock update required."}</p>
               </article>
-              <article className="relative overflow-hidden rounded-lg bg-[#ffc090] p-7 text-[#7b4b2d] shadow-sm dark:bg-[#6a452f] dark:text-amber-100">
-                <Truck className="absolute bottom-6 right-6 h-10 w-10 text-[#7b4b2d]/35 dark:text-amber-100/30" />
+              <article className="relative overflow-hidden rounded-lg bg-[#ffc090] p-4 text-[#7b4b2d] shadow-sm dark:bg-[#6a452f] dark:text-amber-100">
+                <Truck className="absolute bottom-6 right-6 h-9 w-9 text-[#7b4b2d]/35 dark:text-amber-100/30" />
                 <p className="font-semibold">Pending Shipments</p>
-                <strong className="mt-6 block text-4xl leading-tight">1,240 m3</strong>
+                <strong className="mt-2 block text-3xl leading-tight">1,240 m3</strong>
                 <p className="mt-2">Awaiting logistics pickup</p>
               </article>
             </section>
@@ -425,7 +425,7 @@ export function MaterialCard({ material, viewMode, onEdit, onUpdate }) {
         <span className={`absolute left-3 top-3 rounded px-2 py-1 text-xs font-extrabold uppercase ${material.tone}`}>{material.status}</span>
         <span className="absolute bottom-3 right-3 rounded-md bg-white px-3 py-2 text-sm font-extrabold text-[#115745] shadow-sm dark:bg-[#202b28] dark:text-emerald-200">{material.grade}</span>
       </div>
-      <div className="min-w-0 p-5">
+      <div className="min-w-0 p-3">
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 className="break-words text-2xl font-extrabold leading-tight text-[#202621] dark:text-stone-100">{material.name}</h2>
           <button onClick={onEdit} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#68716c] hover:bg-[#f4f0e8] dark:text-stone-400 dark:hover:bg-[#202b28]" aria-label={`More actions for ${material.name}`}>
@@ -446,12 +446,12 @@ export function MaterialCard({ material, viewMode, onEdit, onUpdate }) {
           </div>
         </div>
       </div>
-      <div className={`grid gap-2 p-5 ${list ? "min-w-44" : "grid-cols-2 border-t border-[#edf0ed] dark:border-white/10"}`}>
-        <button onClick={onEdit} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-[#cbd2cd] bg-white px-4 font-semibold text-[#39433f] dark:border-white/10 dark:bg-[#202b28] dark:text-stone-100">
+      <div className={`grid gap-2 p-3 ${list ? "min-w-44" : "grid-cols-2 border-t border-[#edf0ed] dark:border-white/10"}`}>
+        <button onClick={onEdit} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-md border border-[#cbd2cd] bg-white px-4 font-semibold text-[#39433f] dark:border-white/10 dark:bg-[#202b28] dark:text-stone-100">
           <Pencil className="h-4 w-4" />
           Edit
         </button>
-        <button onClick={onUpdate} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-[#cbd2cd] bg-white px-4 font-semibold text-[#39433f] dark:border-white/10 dark:bg-[#202b28] dark:text-stone-100">
+        <button onClick={onUpdate} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-md border border-[#cbd2cd] bg-white px-4 font-semibold text-[#39433f] dark:border-white/10 dark:bg-[#202b28] dark:text-stone-100">
           <RefreshCw className="h-4 w-4" />
           Update
         </button>
@@ -459,3 +459,4 @@ export function MaterialCard({ material, viewMode, onEdit, onUpdate }) {
     </article>
   );
 }
+

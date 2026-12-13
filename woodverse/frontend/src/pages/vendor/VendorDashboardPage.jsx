@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
   PackagePlus,
   PlusCircle,
@@ -185,34 +185,34 @@ export function VendorDashboardPage() {
   const unreadNotifications = notifications.filter((item) => !readNotificationIds.includes(item.id)).length;
 
   return (
-    <main className="min-h-screen bg-[#f8f4ec] pb-24 text-[#303833] lg:pb-0">
+    <main className="min-h-screen bg-paper text-ink dark:bg-slate-950 dark:text-brand-50">
       <div className="grid min-h-screen lg:grid-cols-[280px_minmax(0,1fr)]">
         <VendorSidebar active="Dashboard" onNavigate={setNotice} onNewOrder={() => setActiveModal("newOrder")} />
 
         <section className="min-w-0">
           <VendorHeader onAction={setNotice} onNotifications={() => setActiveModal("notifications")} unreadCount={unreadNotifications} status={notificationStatus} />
 
-          <div className="mx-auto grid w-full max-w-[1480px] gap-6 px-5 py-6 sm:px-8 lg:px-10">
-            <section className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
+          <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
+            <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
-                <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Overview</p>
-                <h1 className="mt-2 text-2xl font-semibold leading-tight text-[#202621] sm:text-3xl">
+                <p className="text-sm font-medium text-brand-400">Overview</p>
+                <h1 className="mt-2 text-2xl font-bold leading-tight sm:text-3xl">
                   Welcome back. Here is what is happening with WoodVerse today.
                 </h1>
               </div>
               <div className="flex flex-wrap gap-3">
-                <button onClick={() => setNotice("Add product form opened.")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#bfc6c1] bg-white px-4 text-sm font-extrabold text-[#115745] shadow-sm transition hover:bg-[#eef4ef]">
+                <button onClick={() => setNotice("Add product form opened.")} className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-line bg-paper px-4 text-sm font-medium text-brand-400 hover:bg-line/50 transition-colors">
                   <PlusCircle className="h-5 w-5" />
                   Add New Product
                 </button>
-                <button onClick={() => setActiveModal("workOrder")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#0d4638]">
+                <button onClick={() => setActiveModal("workOrder")} className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-brand-400 px-4 text-sm font-medium text-slate-900 hover:bg-brand-300 transition-colors">
                   <PackagePlus className="h-5 w-5" />
                   Create Work Order
                 </button>
               </div>
             </section>
 
-            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-[#115745] shadow-sm">
+            <div className="rounded-md border border-line/30 bg-paper px-4 py-3 text-sm font-medium text-brand-400 shadow-sm dark:bg-slate-900/50 dark:border-line/20 dark:text-brand-300">
               {notice}
             </div>
 
@@ -222,14 +222,14 @@ export function VendorDashboardPage() {
               ))}
             </section>
 
-            <section className="grid gap-6 xl:grid-cols-12">
-              <article className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm sm:p-6 xl:col-span-8">
+            <section className="grid gap-4 xl:grid-cols-12">
+              <article className="rounded-xl border border-line/30 bg-paper p-4 shadow-sm xl:col-span-8 dark:bg-slate-900/50 dark:border-line/20">
                 <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <h2 className="text-xl font-semibold text-[#202621]">Monthly Sales Performance</h2>
-                    <p className="mt-1 text-sm text-[#66716b]">Revenue tracking for teak and mahogany collections.</p>
+                    <h2 className="text-xl font-bold text-ink dark:text-brand-50">Monthly Sales Performance</h2>
+                    <p className="mt-1 text-sm text-muted">Revenue tracking for teak and mahogany collections.</p>
                   </div>
-                  <select value={range} onChange={(event) => { setRange(event.target.value); setNotice(`Sales range changed to ${event.target.value}.`); }} className="min-h-10 rounded-md border border-[#c4cbc7] bg-[#f8f4ec] px-3 text-sm font-semibold outline-none">
+                  <select value={range} onChange={(event) => { setRange(event.target.value); setNotice(`Sales range changed to ${event.target.value}.`); }} className="min-h-9 rounded-md border border-line bg-paper px-3 text-sm font-medium outline-none focus:border-brand-400 focus:ring-1 focus:ring-brand-400 dark:bg-slate-900/50 dark:border-line/20 dark:text-brand-50">
                     <option>Last 6 Months</option>
                     <option>Last 3 Months</option>
                     <option>This Year</option>
@@ -238,24 +238,24 @@ export function VendorDashboardPage() {
                 <SalesChart range={range} />
               </article>
 
-              <article className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm sm:p-6 xl:col-span-4">
+              <article className="rounded-xl border border-line/30 bg-paper p-4 shadow-sm xl:col-span-4 dark:bg-slate-900/50 dark:border-line/20">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <h2 className="text-xl font-semibold text-[#202621]">Production Stages</h2>
-                    <p className="mt-1 text-sm leading-relaxed text-[#66716b]">Workload distribution across artisan workshops.</p>
+                    <h2 className="text-xl font-bold text-ink dark:text-brand-50">Production Stages</h2>
+                    <p className="mt-1 text-sm leading-relaxed text-muted">Workload distribution across artisan workshops.</p>
                   </div>
-                  <span className="rounded-full bg-[#eef4ef] px-3 py-1 text-xs font-extrabold uppercase text-[#115745]">Live</span>
+                  <span className="text-xs font-medium text-brand-400">Live</span>
                 </div>
                 <div className="mt-7 grid place-items-center">
                   <DonutChart />
                 </div>
                 <div className="mt-7 grid gap-3">
                   {[
-                    ["Carpentry", "45%", "bg-[#115745]"],
-                    ["Polishing", "28%", "bg-[#8b5633]"],
-                    ["Upholstery", "27%", "bg-[#334f35]"],
+                    ["Carpentry", "45%", "bg-brand-400"],
+                    ["Polishing", "28%", "bg-amber-500"],
+                    ["Upholstery", "27%", "bg-green-600"],
                   ].map(([label, value, color]) => (
-                    <div key={label} className="flex items-center justify-between gap-4 rounded-lg bg-[#f8f4ec] px-4 py-3 text-sm font-semibold">
+                    <div key={label} className="flex items-center justify-between gap-4 rounded-lg border border-line/30 bg-paper px-4 py-3 text-sm font-medium dark:bg-slate-900/50 dark:border-line/20">
                       <span className="flex items-center gap-3"><span className={`h-3 w-3 rounded-full ${color}`} />{label}</span>
                       <strong>{value}</strong>
                     </div>
@@ -264,7 +264,7 @@ export function VendorDashboardPage() {
               </article>
             </section>
 
-            <section className="grid gap-6 xl:grid-cols-12">
+            <section className="grid gap-4 xl:grid-cols-12">
               <RecentOrders orders={orderItems} onViewAll={() => setActiveModal("allOrders")} />
               <SystemAlerts alerts={alerts} onClear={clearAlert} onManageAll={() => setActiveModal("alerts")} />
             </section>

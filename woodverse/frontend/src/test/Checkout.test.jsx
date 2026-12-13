@@ -89,6 +89,26 @@ describe("PaymentPage checkout", () => {
     });
   });
 
+  it("handles the orderId response contract without dereferencing an order object", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(
+      JSON.stringify({
+        orderId: "bbbbbbbb-2222-4222-8222-222222222222",
+        status: "processing",
+        requiresVendorApproval: false,
+        pricing: { subtotal: 245000, delivery: 7500, assurance: 3500, total: 256000 },
+      }),
+      { status: 201, headers: { "content-type": "application/json" } }
+    )));
+
+    renderPayment({ setCart });
+    fireEvent.click(screen.getByRole("button", { name: /Pay LKR/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/bbbbbbbb-2222-4222-8222-222222222222 placed/)).toBeInTheDocument();
+    });
+    expect(setCart).toHaveBeenCalledWith([]);
+  });
+
   it("surfaces an API failure instead of claiming success", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(
       JSON.stringify({ error: "PostgreSQL is not configured, so orders cannot be placed." }),

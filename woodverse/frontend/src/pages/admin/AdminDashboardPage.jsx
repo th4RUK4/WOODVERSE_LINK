@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   Bell,
@@ -10,6 +10,7 @@ import {
   Grid2X2,
   HelpCircle,
   LogOut,
+  Menu,
   Package,
   Plus,
   RefreshCw,
@@ -45,9 +46,6 @@ import { ActivityItem, AdminMetricCard, AdminPanel, HealthLine } from "./dashboa
 import { activitySeed, adminHeaderSections, adminNavItems, adminProfileSeed, approvalSeed, categorySeed, customerSeed, metricCards, orderSeed, paymentSeed, productSeed, provinceSales, supplierSeed, systemSettingsSeed, vendorSeed } from "./seed.js";
 import { adminAuditLogStorageKey, adminCategoriesStorageKey, adminCustomersStorageKey, adminNotificationStorageKey, adminOrdersStorageKey, adminPaymentsStorageKey, adminProductsStorageKey, adminProfileStorageKey, adminSuppliersStorageKey, adminSystemSettingsStorageKey, adminVendorsStorageKey, approvalReviewsStorageKey, approvedEntitiesStorageKey, customerNotificationStorageKey, registrationApplicationsStorageKey, supplierNotificationStorageKey, vendorNotificationStorageKey } from "./storageKeys.js";
 
-// Every console section and the URL that opens it. The console keeps all sections in
-// one shell, so the path is what decides which section is on screen: that is what makes
-// a section linkable and keeps the back button working.
 const adminSectionPaths = [
   ...adminNavItems.map(([, label, href]) => [label, href]),
   ...adminHeaderSections.map(([label, href]) => [label, href]),
@@ -57,8 +55,6 @@ function adminSectionForPath(pathname) {
   return adminSectionPaths.find(([, href]) => href === pathname)?.[0] || "Dashboard";
 }
 
-// Short descriptions for the console header. Without these every section was titled
-// "Overview Dashboard", so a deep link looked like it had loaded the wrong page.
 const adminSectionBlurbs = {
   Customers: "Review customer accounts, verification state, and messaging.",
   Vendors: "Approve, suspend, and message vendor storefronts.",
@@ -72,7 +68,10 @@ const adminSectionBlurbs = {
 };
 
 export function AdminDashboardPage() {
-  const [notice, setNotice] = useState("Admin dashboard loaded.");
+  const [notice, setNotice] = useState(() => {
+    const section = adminSectionForPath(window.location.pathname);
+    return section === "Dashboard" ? "Admin dashboard loaded." : `${section} section selected in admin console.`;
+  });
   const [activeNav, setActiveNav] = useState(() => adminSectionForPath(window.location.pathname));
   const [query, setQuery] = useState("");
   const [approvals, setApprovals] = useState(() => [...getRegistrationApprovals(), ...approvalSeed]);
@@ -103,26 +102,53 @@ export function AdminDashboardPage() {
   const [dateLabel, setDateLabel] = useState("Oct 24, 2023 - Today");
   const [supportOpen, setSupportOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [approvalManagerOpen, setApprovalManagerOpen] = useState(false);
   const [activeReview, setActiveReview] = useState(null);
   const [reviewNote, setReviewNote] = useState("Please upload the missing verification documents and confirm business contact details.");
   const [adminNotifications, setAdminNotifications] = useState(() => getStoredList(adminNotificationStorageKey));
-  // The shell outlives a navigation between sections, so the section has to be re-read
-  // from the path whenever the history changes.
+
   useEffect(() => {
-    const syncSection = () => setActiveNav(adminSectionForPath(window.location.pathname));
+    const syncSection = () => {
+      const section = adminSectionForPath(window.location.pathname);
+      setActiveNav(section);
+      setNotice(section === "Dashboard" ? "Admin dashboard loaded." : `${section} section selected in admin console.`);
+    };
     window.addEventListener("popstate", syncSection);
     return () => window.removeEventListener("popstate", syncSection);
   }, []);
+
   useEffect(() => {
-    apiRequest("/api/orders").then(({ orders: apiOrders = [] }) => {
-      if (!apiOrders.length) return;
+    apiRequest("/api/orders").then(({ data: apiOrders = [], orders: legacyOrders = [] }) => {
+      const rows = Array.isArray(apiOrders) && apiOrders.length ? apiOrders : legacyOrders;
+      if (!rows.length) return;
       setOrders((current) => {
         const known = new Set(current.map((item) => item.id));
-        return [...apiOrders.filter((item) => !known.has(item.id)), ...current];
+        return [...rows.filter((item) => !known.has(item.id)).map((row) => ({
+          id: `ORD-${String(row.id).slice(0, 8).toUpperCase()}`,
+          customer: row.customer_name || "Customer",
+          vendor: row.vendor_name || "Vendor",
+          product: "Database order",
+          amount: `LKR ${new Intl.NumberFormat("en-LK").format(Number(row.total_amount || 0))}`,
+          payment: "Recorded",
+          fulfillment: row.status,
+          status: row.status,
+          date: row.created_at ? new Date(row.created_at).toLocaleDateString("en-LK") : "Today",
+          priority: "Normal",
+          databaseId: row.id,
+        })), ...current];
       });
     }).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    apiRequest("/api/vendors?limit=100").then(({ data = [] }) => {
+      setVendors(data.map(mapApiVendor));
+    }).catch((error) => {
+      setNotice(`Could not load vendors from the server: ${error.message}`);
+    });
+  }, []);
+
   const [notificationForm, setNotificationForm] = useState({
     audience: "Vendor",
     priority: "Normal",
@@ -142,6 +168,7 @@ export function AdminDashboardPage() {
   const openSection = (label) => {
     const href = adminSectionPaths.find(([name]) => name === label)?.[1] || "/admin";
     navigate(href);
+    setMobileNavOpen(false);
     setNotice(`${label} section selected in admin console.`);
   };
 
@@ -175,9 +202,26 @@ export function AdminDashboardPage() {
     if (audience === "Supplier") appendStoredList(supplierNotificationStorageKey, notification);
   };
 
-  const updateDirectoryStatus = (section, entity, status) => {
+  const updateDirectoryStatus = async (section, entity, status) => {
     const config = getDirectoryConfig(section);
     if (!config) return;
+    if (section === "Vendors") {
+      try {
+        await apiRequest(`/api/admin/vendors/${entity.id}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
+        config.setItems((items) => items.map((item) => item.id === entity.id ? { ...item, status } : item));
+        setActivities((items) => [{
+          icon: config.icon,
+          title: `Vendor Status Updated: ${entity.name}`,
+          detail: `${entity.email} marked ${status}.`,
+          time: "Just now",
+          tone: status === "Suspended" ? "text-red-500" : "text-green-600",
+        }, ...items]);
+        setNotice(`${entity.name} status saved as ${status}.`);
+      } catch (error) {
+        setNotice(`Could not update ${entity.name}: ${error.message}`);
+      }
+      return;
+    }
     config.setItems((items) => {
       const next = items.map((item) => (item.id === entity.id ? { ...item, status } : item));
       saveStoredList(config.storageKey, next);
@@ -189,7 +233,7 @@ export function AdminDashboardPage() {
       title: `${section.slice(0, -1)} Status Updated: ${entity.name}`,
       detail: `${entity.email} marked ${status}.`,
       time: "Just now",
-      tone: status === "Suspended" ? "text-[#d24b53]" : "text-[#2f7d56]",
+      tone: status === "Suspended" ? "text-red-500" : "text-green-600",
     }, ...items]);
     setNotice(`${entity.name} marked ${status} and notified.`);
   };
@@ -228,7 +272,7 @@ export function AdminDashboardPage() {
       title: `Product ${status}: ${product.name}`,
       detail: `${product.vendor} was notified by admin.`,
       time: "Just now",
-      tone: status === "Published" ? "text-[#2f7d56]" : "text-[#d2861d]",
+      tone: status === "Published" ? "text-green-600" : "text-amber-600",
     }, ...items]);
     setNotice(`${product.name} marked ${status}.`);
   };
@@ -264,7 +308,7 @@ export function AdminDashboardPage() {
     const product = {
       id: `PRD-${Date.now().toString().slice(-4)}`,
       name: "New WoodVerse Product",
-      vendor: "Perera Artisan Works",
+      vendor: "Demo Woodworks",
       category: "Furniture",
       price: "LKR 0",
       stock: 0,
@@ -321,7 +365,7 @@ export function AdminDashboardPage() {
       title: `Order Updated: ${order.id}`,
       detail: `${field} changed to ${value}.`,
       time: "Just now",
-      tone: value === "Completed" ? "text-[#2f7d56]" : "text-[#d2861d]",
+      tone: value === "Completed" ? "text-green-600" : "text-amber-600",
     }, ...items]);
     setNotice(`${order.id} ${field} updated to ${value}.`);
   };
@@ -335,7 +379,7 @@ export function AdminDashboardPage() {
     const order = {
       id: `ORD-${Date.now().toString().slice(-4)}`,
       customer: "New Customer",
-      vendor: "Perera Artisan Works",
+      vendor: "Demo Woodworks",
       product: "New Product Order",
       amount: "LKR 0",
       payment: "Pending",
@@ -364,7 +408,7 @@ export function AdminDashboardPage() {
       title: `Category Updated: ${category.name}`,
       detail: `${field} changed to ${value}.`,
       time: "Just now",
-      tone: value === "Hidden" ? "text-[#d2861d]" : "text-[#2f7d56]",
+      tone: value === "Hidden" ? "text-amber-600" : "text-green-600",
     }, ...items]);
     setNotice(`${category.name} ${field} updated to ${value}.`);
   };
@@ -433,7 +477,7 @@ export function AdminDashboardPage() {
       title: `Payment Updated: ${payment.id}`,
       detail: `${field} changed to ${value}.`,
       time: "Just now",
-      tone: value === "Settled" || value === "Released" ? "text-[#2f7d56]" : "text-[#d2861d]",
+      tone: value === "Settled" || value === "Released" ? "text-green-600" : "text-amber-600",
     }, ...items]);
     setNotice(`${payment.id} ${field} updated to ${value}.`);
   };
@@ -448,7 +492,7 @@ export function AdminDashboardPage() {
       id: `PAY-${Date.now().toString().slice(-4)}`,
       orderId: "ORD-New",
       customer: "New Customer",
-      vendor: "Perera Artisan Works",
+      vendor: "Demo Woodworks",
       amount: "LKR 0",
       method: "Card",
       status: "Pending",
@@ -481,7 +525,7 @@ export function AdminDashboardPage() {
       title: "System Setting Updated",
       detail: message,
       time: "Just now",
-      tone: "text-[#104d3f]",
+      tone: "text-brand-400",
     }, ...items]);
     setNotice(message);
   };
@@ -587,15 +631,22 @@ export function AdminDashboardPage() {
     recordAudit(`Password reset sent to ${adminProfile.email}.`);
   };
 
-  const createDirectoryEntity = (section) => {
+  const createDirectoryEntity = async (section, values = {}) => {
     const config = getDirectoryConfig(section);
     if (!config) return;
+    if (section === "Vendors") {
+      const result = await apiRequest("/api/admin/vendors", { method: "POST", body: JSON.stringify(values) });
+      const entity = mapApiVendor(result.vendor);
+      config.setItems((items) => [entity, ...items]);
+      setNotice(`${entity.name} created and saved. It is pending verification.`);
+      return;
+    }
     const singular = section.slice(0, -1);
     const prefix = section === "Customers" ? "CUS" : section === "Vendors" ? "VEN" : "SUP";
     const entity = {
       id: `${prefix}-${Date.now().toString().slice(-4)}`,
       name: `New ${singular}`,
-      email: `new.${singular.toLowerCase()}@woodverse.lk`,
+      email: `new.${singular.toLowerCase()}@woodverse.example`,
       location: "Colombo",
       status: section === "Customers" ? "Active" : "Pending",
       orders: 0,
@@ -640,7 +691,7 @@ export function AdminDashboardPage() {
       title: `${entity.type} Approved: ${entity.name}`,
       detail: `${entity.email} is now verified on WoodVerse.`,
       time: "Just now",
-      tone: "text-[#2f7d56]",
+      tone: "text-green-600",
     }, ...items]);
     setNotice(`${entity.name} approved and notification sent to ${entity.type}.`);
   };
@@ -677,7 +728,7 @@ export function AdminDashboardPage() {
       title: `Review Requested: ${activeReview.name}`,
       detail: review.note,
       time: "Just now",
-      tone: "text-[#d2861d]",
+      tone: "text-amber-600",
     }, ...items]);
     setNotice(`Review request sent to ${activeReview.name}.`);
     setActiveReview(null);
@@ -691,7 +742,7 @@ export function AdminDashboardPage() {
       title: "Admin activity refreshed",
       detail: `${sharedEvents.length} customer, vendor, and supplier events are now visible.`,
       time: "Just now",
-      tone: "text-[#3c72a0]",
+      tone: "text-blue-600",
     };
     setActivities((items) => [nextActivity, ...items]);
     setNotice("Recent activity refreshed.");
@@ -782,117 +833,132 @@ export function AdminDashboardPage() {
       title: `Admin notification sent to ${audiences.join(", ")}`,
       detail: adminRecord.title,
       time: "Just now",
-      tone: "text-[#104d3f]",
+      tone: "text-brand-400",
     }, ...items]);
     setNotice(`Notification sent to ${audiences.join(", ")}.`);
   };
 
   return (
-    <main className="min-h-screen bg-[#f8f4ec] text-[#202621]">
-      <header className="sticky top-0 z-20 grid min-h-20 gap-3 border-b border-[#d8d4cc] bg-white/95 px-5 py-3 backdrop-blur lg:grid-cols-[260px_minmax(0,1fr)_auto] lg:items-center">
+    <main className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+      <header className="sticky top-0 z-20 grid min-h-20 gap-3 border-b border-[#E2E8F0] bg-white px-5 py-3 backdrop-blur lg:grid-cols-[260px_minmax(0,1fr)_auto] lg:items-center">
         <div className="flex items-center gap-3">
-          <span className="h-10 w-10 shrink-0 rounded-lg bg-[#102f27] bg-no-repeat" style={{ backgroundImage: "url('/assets/admin-vendor-logo.png')", backgroundSize: "500% auto", backgroundPosition: "25% 35%" }} aria-hidden="true" />
-          <strong className="text-lg text-[#104d3f]">WoodVerse Admin</strong>
+          <span className="h-9 w-9 shrink-0 rounded-lg bg-white bg-no-repeat" style={{ backgroundImage: "url('/assets/admin-vendor-logo.webp')", backgroundSize: "500% auto", backgroundPosition: "25% 35%" }} aria-hidden="true" />
+          <strong className="text-lg text-[#0F172A]">WoodVerse Admin</strong>
+          <button onClick={() => setMobileNavOpen((open) => !open)} className="ml-auto grid h-10 w-10 place-items-center rounded-lg text-[#1E293B] hover:bg-[#F1F5F9] lg:hidden" aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileNavOpen} aria-controls="admin-mobile-navigation">
+            {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
-        <label className="flex min-h-11 max-w-[520px] items-center rounded-full bg-[#f0ebe3] px-4 text-[#66716b]">
+        <label className="flex min-h-11 max-w-[520px] items-center rounded-full bg-[#F1F5F9] px-4 text-[#475569]">
           <Search className="h-5 w-5 shrink-0" />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-3 text-sm font-semibold outline-none" placeholder="Search operations..." />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-3 text-sm font-medium text-[#0F172A] outline-none placeholder:text-[#475569]" placeholder="Search operations..." />
         </label>
         <div className="flex items-center gap-3">
-          <button onClick={() => setNotificationOpen(true)} className="relative grid h-10 w-10 place-items-center rounded-full hover:bg-[#f0ebe3]" aria-label="Notifications">
+          <button onClick={() => setNotificationOpen(true)} className="relative grid h-9 w-9 place-items-center rounded-full text-[#475569] transition-colors hover:bg-[#F1F5F9]" aria-label="Notifications">
             <Bell className="h-5 w-5" />
-            <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#d24b53] px-1 text-[10px] font-extrabold text-white">{adminNotifications.length}</span>
+            <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{adminNotifications.length}</span>
           </button>
-          <button onClick={() => openSection("System Settings")} className="grid h-10 w-10 place-items-center rounded-full hover:bg-[#f0ebe3]" aria-label="Settings">
+          <button onClick={() => openSection("System Settings")} className="grid h-9 w-9 place-items-center rounded-full text-[#475569] transition-colors hover:bg-[#F1F5F9]" aria-label="Settings">
             <Settings className="h-5 w-5" />
           </button>
-          <button onClick={() => openSection("Admin Profile")} className="flex min-h-12 items-center gap-3 rounded-full border border-[#c6cdc8] bg-white px-4 text-sm font-semibold">
+          <button onClick={() => openSection("Admin Profile")} className="flex min-h-12 items-center gap-3 rounded-full border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#1E293B]">
             Admin
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-[#104d3f] text-white"><Users className="h-5 w-5" /></span>
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-[#EFF6FF] text-[#1E3A8A]"><Users className="h-5 w-5" /></span>
           </button>
         </div>
       </header>
 
+      {mobileNavOpen && (
+        <nav id="admin-mobile-navigation" aria-label="Admin navigation" className="sticky top-[176px] z-10 grid grid-cols-2 gap-2 border-b border-[#E2E8F0] bg-white p-4 shadow-md lg:hidden">
+          {adminNavItems.map(([Icon, label]) => (
+            <button key={label} onClick={() => openSection(label)} aria-current={activeNav === label ? "page" : undefined} className={`flex min-h-11 items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold ${activeNav === label ? "bg-[#1E3A8A] text-white" : "text-[#475569] hover:bg-[#F1F5F9]"}`}>
+              <Icon className="h-4 w-4 shrink-0" />{label}
+            </button>
+          ))}
+          <button onClick={() => { setMobileNavOpen(false); setSupportOpen(true); }} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold text-[#475569] hover:bg-[#F1F5F9]"><HelpCircle className="h-4 w-4" />Help Center</button>
+          <button onClick={signOut} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold text-red-700 hover:bg-red-50"><LogOut className="h-4 w-4" />Logout</button>
+        </nav>
+      )}
+
       <div className="grid lg:grid-cols-[290px_minmax(0,1fr)]">
-        <aside className="grid content-between border-r border-[#d8d4cc] bg-[#f0ebe3] px-4 py-8 lg:min-h-[calc(100vh-80px)]">
+        <aside className="hidden content-between border-r border-[#E2E8F0] bg-white px-4 py-8 lg:grid lg:min-h-[calc(100vh-80px)]">
           <div>
             <div className="mb-8 px-2">
-              <h1 className="text-2xl font-extrabold text-[#104d3f]">WoodVerse ERP</h1>
-              <p className="text-sm font-semibold text-[#4f5853]">Enterprise Console</p>
+              <h1 className="text-2xl font-bold text-[#0F172A]">WoodVerse ERP</h1>
+              <p className="text-sm font-medium text-[#475569]">Enterprise Console</p>
             </div>
             <nav className="grid gap-2">
               {adminNavItems.map(([Icon, label]) => (
-                <button key={label} onClick={() => openSection(label)} className={`flex min-h-11 items-center gap-3 rounded-lg px-4 text-left text-sm font-extrabold transition ${activeNav === label ? "bg-[#104d3f] text-white" : "text-[#3d4541] hover:bg-white"}`}>
+                <button key={label} onClick={() => openSection(label)} className={`flex min-h-11 items-center gap-3 rounded-xl px-4 text-left text-sm font-medium transition-colors ${activeNav === label ? "bg-[#1E3A8A] text-white" : "text-[#475569] hover:bg-[#F1F5F9]"}`}>
                   <Icon className="h-5 w-5" />
                   {label}
                 </button>
               ))}
             </nav>
           </div>
-          <div className="grid gap-2 border-t border-[#d8d4cc] pt-5">
-            <button onClick={() => setSupportOpen(true)} className="flex min-h-11 items-center gap-3 rounded-lg px-4 text-sm font-extrabold text-[#3d4541] hover:bg-white"><HelpCircle className="h-5 w-5" />Help Center</button>
-            <button onClick={signOut} className="flex min-h-11 items-center gap-3 rounded-lg px-4 text-sm font-extrabold text-[#d24b53] hover:bg-white"><LogOut className="h-5 w-5" />Logout</button>
+          <div className="grid gap-2 border-t border-[#E2E8F0] pt-5">
+            <button onClick={() => setSupportOpen(true)} className="flex min-h-11 items-center gap-3 rounded-xl px-4 text-sm font-medium text-[#475569] transition-colors hover:bg-[#F1F5F9]"><HelpCircle className="h-5 w-5" />Help Center</button>
+            <button onClick={signOut} className="flex min-h-11 items-center gap-3 rounded-md px-4 text-sm font-medium text-red-500 hover:bg-red-50 transition-colors dark:hover:bg-red-950/20"><LogOut className="h-5 w-5" />Logout</button>
           </div>
         </aside>
 
         <section className="min-w-0 px-5 py-6 sm:px-8 lg:px-10">
-          <div className="mx-auto grid max-w-[1280px] gap-7">
+          <div className="mx-auto grid max-w-[1280px] gap-4">
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
-                <h2 className="text-3xl font-extrabold tracking-normal text-[#104d3f]">{activeNav === "Dashboard" ? "Overview Dashboard" : activeNav}</h2>
-                <p className="mt-1 text-base text-[#4f5853]">{activeNav === "Dashboard" ? "Real-time enterprise intelligence and operational status." : adminSectionBlurbs[activeNav] || "Manage this area of the WoodVerse platform."}</p>
+                <h2 className="text-3xl font-bold tracking-normal text-[#0F172A]">{activeNav === "Dashboard" ? "Overview Dashboard" : activeNav}</h2>
+                <p className="mt-1 text-base text-[#475569]">{activeNav === "Dashboard" ? "Real-time enterprise intelligence and operational status." : adminSectionBlurbs[activeNav] || "Manage this area of the WoodVerse platform."}</p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <button onClick={changeDateRange} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#c6cdc8] bg-[#edf0ed] px-4 text-sm font-bold text-[#3d4541]">
+                <button onClick={changeDateRange} className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#1E293B] transition-colors hover:bg-[#F1F5F9]">
                   <Calendar className="h-4 w-4" />
                   {dateLabel}
                 </button>
-                <button onClick={exportReport} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#104d3f] px-4 text-sm font-extrabold text-white">
+                <button onClick={exportReport} className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#1E293B] transition-colors hover:bg-[#F1F5F9]">
                   <Download className="h-4 w-4" />
                   Export Report
                 </button>
               </div>
             </div>
 
-            <div className="rounded-lg border border-[#c6cdc8] bg-white px-4 py-3 text-sm font-semibold text-[#104d3f] shadow-sm">{notice}</div>
+            <div className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-sm font-medium text-[#1E40AF]">{notice}</div>
 
             {activeNav === "Dashboard" ? (
               <>
-                <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-6">
+                <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
                   {metricCards.map((card) => <AdminMetricCard key={card.label} {...card} />)}
                 </section>
 
-                <section className="grid gap-7 xl:grid-cols-[minmax(0,1fr)_290px]">
-                  <div className="grid content-start gap-7">
+                <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_290px]">
+                  <div className="grid content-start gap-4">
                     <AdminPanel title="Pending Approvals" detail="New entities awaiting verification" action="View All" onAction={openApprovalManager}>
                       <div className="overflow-x-auto">
                         <table className="w-full min-w-[680px] text-left text-sm">
-                          <thead className="bg-[#f3eee6] text-xs font-extrabold uppercase text-[#56605b]">
+                          <thead className="bg-line/50 text-xs font-medium uppercase text-muted">
                             <tr><th className="px-6 py-4">Entity Name</th><th className="px-4 py-4">Type</th><th className="px-4 py-4">Requested On</th><th className="px-4 py-4">Status</th><th className="px-6 py-4">Actions</th></tr>
                           </thead>
-                          <tbody className="divide-y divide-[#e2ded7]">
+                          <tbody className="divide-y divide-line/30">
                             {visibleApprovals.map((item) => (
                               <tr key={item.id}>
                                 <td className="px-6 py-4">
                                   <span className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-3">
-                                    <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#ffd7bd] font-extrabold text-[#202621]">{item.initials}</span>
-                                    <span><strong className="block">{item.name}</strong><span className="text-xs font-semibold text-[#4f5853]">{item.email}</span></span>
+                                    <span className="grid h-9 w-9 place-items-center rounded-lg bg-amber-100 font-bold text-ink dark:bg-amber-950/40 dark:text-amber-200">{item.initials}</span>
+                                    <span><strong className="block">{item.name}</strong><span className="text-xs font-medium text-muted">{item.email}</span></span>
                                   </span>
                                 </td>
-                                <td className="px-4 py-4"><span className="rounded px-2 py-1 text-xs font-extrabold uppercase text-[#104d3f] bg-[#bfe6d7]">{item.type}</span></td>
-                                <td className="px-4 py-4 text-[#4f5853]">{item.requested}</td>
-                                <td className="px-4 py-4"><span className="font-bold text-[#d2861d]">• {item.status}</span></td>
+                                <td className="px-4 py-4"><span className="rounded px-2 py-1 text-xs font-medium uppercase text-brand-400 bg-brand-400/10 dark:bg-brand-400/20 dark:text-brand-300">{item.type}</span></td>
+                                <td className="px-4 py-4 text-muted">{item.requested}</td>
+                                <td className="px-4 py-4"><span className="font-bold text-amber-600 dark:text-amber-400">• {item.status}</span></td>
                                 <td className="px-6 py-4">
                                   <div className="flex gap-2">
-                                    <button onClick={() => approveEntity(item)} disabled={item.status === "Approved"} className="min-h-9 rounded-lg bg-[#104d3f] px-3 text-xs font-extrabold text-white disabled:cursor-not-allowed disabled:bg-[#c6cdc8]">Approve</button>
-                                    <button onClick={() => openReviewEntity(item)} className="min-h-9 rounded-lg border border-[#c6cdc8] bg-white px-3 text-xs font-extrabold text-[#3d4541]">Review</button>
+                                    <button onClick={() => approveEntity(item)} disabled={item.status === "Approved"} className="min-h-9 rounded-md bg-brand-400 px-3 text-xs font-medium text-slate-900 disabled:cursor-not-allowed disabled:bg-line disabled:text-muted hover:bg-brand-300 transition-colors">Approve</button>
+                                    <button onClick={() => openReviewEntity(item)} className="min-h-9 rounded-md border border-line bg-paper px-3 text-xs font-medium text-muted hover:bg-line/50 transition-colors dark:bg-slate-900/50 dark:border-line/20 dark:text-brand-300">Review</button>
                                   </div>
                                 </td>
                               </tr>
                             ))}
                           </tbody>
                         </table>
-                        {visibleApprovals.length === 0 && <p className="p-5 text-sm font-semibold text-[#66716b]">No approvals match your search.</p>}
+                        {visibleApprovals.length === 0 && <p className="p-3 text-sm font-medium text-muted">No approvals match your search.</p>}
                       </div>
                     </AdminPanel>
 
@@ -900,45 +966,45 @@ export function AdminDashboardPage() {
                       <div className="grid h-56 grid-cols-5 items-end gap-4 px-6 pt-8">
                         {provinceSales.map(([province, value]) => (
                           <div key={province} className="grid h-full content-end gap-2">
-                            <div className="flex h-40 items-end rounded-t-lg bg-[#e7ecea]">
-                              <div className="w-full rounded-t-lg bg-[#104d3f]" style={{ height: `${value}%` }} />
+                            <div className="flex h-40 items-end rounded-t-lg bg-line/50">
+                              <div className="w-full rounded-t-lg bg-brand-400" style={{ height: `${value}%` }} />
                             </div>
-                            <span className="text-center text-xs font-extrabold text-[#4f5853]">{province}</span>
+                            <span className="text-center text-xs font-medium text-muted">{province}</span>
                           </div>
                         ))}
                       </div>
                     </AdminPanel>
                   </div>
 
-                  <aside className="grid content-start gap-7">
-                    <section className="rounded-xl bg-[#104d3f] p-6 text-white shadow-xl shadow-[#104d3f]/20">
+                  <aside className="grid content-start gap-4">
+                    <section className="rounded-xl bg-brand-600 p-4 text-white shadow-xl shadow-brand-600/20">
                       <div className="mb-6 flex items-center gap-3">
                         <span className="grid h-11 w-11 place-items-center rounded-lg bg-white/15"><Boxes className="h-5 w-5" /></span>
-                        <h3 className="text-xl font-extrabold">System Health</h3>
+                        <h3 className="text-xl font-bold">System Health</h3>
                       </div>
-                      <HealthLine label="Inventory Sync" status="Optimal" value={94} tone="bg-[#cbead6]" />
+                      <HealthLine label="Inventory Sync" status="Optimal" value={94} tone="bg-green-300" />
                       <HealthLine label="Payment Gateway" status="Active" value={100} tone="bg-white" />
-                      <HealthLine label="Logistics API" status="Delay" value={66} tone="bg-[#f0a12f]" />
-                      <p className="mt-6 rounded-lg border border-white/15 bg-white/10 p-4 text-sm font-semibold italic leading-relaxed text-white/80">Next scheduled maintenance in 14 hours. No downtime expected.</p>
+                      <HealthLine label="Logistics API" status="Delay" value={66} tone="bg-amber-300" />
+                      <p className="mt-3 rounded-lg border border-white/15 bg-white/10 p-4 text-sm font-medium italic leading-relaxed text-white/80">Next scheduled maintenance in 14 hours. No downtime expected.</p>
                     </section>
 
-                    <section className="rounded-xl border border-[#c6cdc8] bg-white p-6 shadow-sm">
+                    <section className="rounded-xl border border-line/30 bg-paper p-4 shadow-sm dark:border-line/20 dark:bg-slate-900/50">
                       <div className="mb-5 flex items-center justify-between">
-                        <h3 className="text-xl font-extrabold text-[#104d3f]">Recent Activity</h3>
-                        <button onClick={refreshActivity} className="grid h-9 w-9 place-items-center rounded-full hover:bg-[#f0ebe3]" aria-label="Refresh activity"><RefreshCw className="h-5 w-5" /></button>
+                        <h3 className="text-xl font-bold text-ink dark:text-brand-50">Recent Activity</h3>
+                        <button onClick={refreshActivity} className="grid h-9 w-9 place-items-center rounded-full hover:bg-line/50 transition-colors" aria-label="Refresh activity"><RefreshCw className="h-5 w-5" /></button>
                       </div>
-                      <div className="grid gap-5">
+                      <div className="grid gap-3">
                         {visibleActivities.map((item, index) => <ActivityItem key={`${item.title}-${index}`} item={item} />)}
                       </div>
-                      <button onClick={() => { setShowAllActivities((value) => !value); setNotice(showAllActivities ? "Showing latest activity." : "Showing all activity."); }} className="mt-7 min-h-11 w-full rounded-lg border border-[#c6cdc8] bg-white text-sm font-extrabold text-[#3d4541]">
+                      <button onClick={() => { setShowAllActivities((value) => !value); setNotice(showAllActivities ? "Showing latest activity." : "Showing all activity."); }} className="mt-7 min-h-11 w-full rounded-md border border-line bg-paper text-sm font-medium text-muted hover:bg-line/50 transition-colors dark:border-line/20 dark:bg-slate-900/50 dark:text-brand-300">
                         {showAllActivities ? "Show Latest Activity" : "View All Activity"}
                       </button>
                     </section>
 
-                    <section className="rounded-xl border border-[#d8d4cc] bg-[#ede7dd] p-6">
-                      <h3 className="text-xl font-extrabold text-[#8b5633]">Need Assistance?</h3>
-                      <p className="mt-3 text-sm leading-relaxed text-[#4f5853]">Our dedicated ERP support team is available for enterprise-level troubleshooting.</p>
-                      <button onClick={() => setSupportOpen(true)} className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-[#104d3f]">Open Support Ticket <ChevronRight className="h-4 w-4" /></button>
+                    <section className="rounded-xl border border-line/30 bg-line/50 p-4 dark:border-line/20 dark:bg-slate-900/50">
+                      <h3 className="text-xl font-bold text-amber-600 dark:text-amber-300">Need Assistance?</h3>
+                      <p className="mt-3 text-sm leading-relaxed text-muted">Our dedicated ERP support team is available for enterprise-level troubleshooting.</p>
+                      <button onClick={() => setSupportOpen(true)} className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-brand-400 hover:text-brand-300 transition-colors">Open Support Ticket <ChevronRight className="h-4 w-4" /></button>
                     </section>
                   </aside>
                 </section>
@@ -950,6 +1016,7 @@ export function AdminDashboardPage() {
                 onStatus={updateDirectoryStatus}
                 onMessage={messageDirectoryEntity}
                 onCreate={createDirectoryEntity}
+                globalQuery={query}
               />
             ) : activeNav === "Products" ? (
               <AdminProductsPage
@@ -1010,23 +1077,23 @@ export function AdminDashboardPage() {
         </section>
       </div>
 
-      <button onClick={() => setSupportOpen(true)} className="fixed bottom-8 right-8 grid h-16 w-16 place-items-center rounded-full bg-[#104d3f] text-white shadow-xl" aria-label="Create admin item">
-        <Plus className="h-8 w-8" />
+      <button onClick={() => setSupportOpen(true)} className="fixed bottom-8 right-8 grid h-16 w-16 place-items-center rounded-full bg-[#1E3A8A] text-white shadow-xl transition-colors hover:bg-[#172554]" aria-label="Create admin item">
+        <Plus className="h-8 w-8 text-white" />
       </button>
 
       {supportOpen && (
         <div className="fixed inset-0 z-30 grid place-items-center bg-black/35 px-4">
-          <section className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl">
+          <section className="w-full max-w-md rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-xl font-extrabold text-[#104d3f]">Admin Support Ticket</h3>
-                <p className="mt-1 text-sm text-[#66716b]">Create a platform support request for the ERP team.</p>
+                <h3 className="text-xl font-bold text-[#0F172A]">Admin Support Ticket</h3>
+                <p className="mt-1 text-sm text-[#475569]">Create a platform support request for the ERP team.</p>
               </div>
-              <button onClick={() => setSupportOpen(false)} className="grid h-9 w-9 place-items-center rounded-full bg-[#f3eee6]" aria-label="Close"><X className="h-5 w-5" /></button>
+              <button onClick={() => setSupportOpen(false)} className="grid h-9 w-9 place-items-center rounded-full bg-line/50" aria-label="Close"><X className="h-5 w-5" /></button>
             </div>
-            <div className="mt-5 grid gap-3">
-              <label className="grid gap-2 text-sm font-bold text-[#3d4541]">Subject<input value="Admin dashboard support request" readOnly className="min-h-11 rounded-lg border border-[#c6cdc8] bg-[#f8f4ec] px-3" /></label>
-              <button onClick={createSupportTicket} className="min-h-11 rounded-lg bg-[#104d3f] text-sm font-extrabold text-white">Create Ticket</button>
+            <div className="mt-3 grid gap-3">
+              <label className="grid gap-2 text-sm font-medium text-muted">Subject<input value="Admin dashboard support request" readOnly className="min-h-11 rounded-md border border-line bg-line/50 px-3 dark:border-line/20 dark:bg-slate-800/50" /></label>
+              <button onClick={createSupportTicket} className="min-h-11 rounded-md bg-[#1E3A8A] text-sm font-medium text-white transition-colors hover:bg-[#172554]">Create Ticket</button>
             </div>
           </section>
         </div>
@@ -1062,4 +1129,26 @@ export function AdminDashboardPage() {
       )}
     </main>
   );
+}
+
+function mapApiVendor(vendor) {
+  const status = vendor.account_status === "suspended"
+    ? "Suspended"
+    : vendor.verification_status === "approved"
+      ? "Verified"
+      : vendor.verification_status === "review"
+        ? "Review"
+        : "Pending";
+  const joined = vendor.created_at ? new Date(vendor.created_at).toLocaleDateString("en-LK") : "—";
+  const totalValue = Number(vendor.total_value || 0);
+  return {
+    id: vendor.id,
+    name: vendor.business_name || vendor.full_name || "Vendor",
+    email: vendor.email || "",
+    location: vendor.location || "—",
+    status,
+    orders: Number(vendor.order_count || 0),
+    value: `LKR ${new Intl.NumberFormat("en-LK").format(totalValue)}`,
+    joined,
+  };
 }

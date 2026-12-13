@@ -1,4 +1,4 @@
-import {
+﻿import {
   AlertTriangle,
   Boxes,
   CheckCircle2,
@@ -11,7 +11,7 @@ import { ApprovalStatusBadge, DirectoryStat } from "./AdminDirectoryPage";
 
 export function AdminSystemSettingsPage({ settings, auditLog, onChange, onToggle, onSave, onReset, onExport, onTest }) {
   return (
-    <section className="grid gap-6">
+    <section className="grid gap-4">
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
         <div>
           <h2 className="text-2xl font-extrabold text-[#104d3f]">System Settings</h2>
@@ -38,8 +38,8 @@ export function AdminSystemSettingsPage({ settings, auditLog, onChange, onToggle
         <DirectoryStat icon={AlertTriangle} label="Maintenance" value={settings.maintenanceMode ? "On" : "Off"} warning={settings.maintenanceMode} />
       </section>
 
-      <form onSubmit={onSave} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="grid gap-6">
+      <form onSubmit={onSave} className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid gap-4">
           <SettingsSection title="Platform Profile" detail="Core identity and operating defaults.">
             <div className="grid gap-4 sm:grid-cols-2">
               <AdminSettingInput label="Platform Name" value={settings.platformName} onChange={(value) => onChange("platformName", value)} />
@@ -64,7 +64,7 @@ export function AdminSystemSettingsPage({ settings, auditLog, onChange, onToggle
           </SettingsSection>
         </div>
 
-        <aside className="grid content-start gap-6">
+        <aside className="grid content-start gap-4">
           <SettingsSection title="Integrations" detail="Test connected operational services.">
             <div className="grid gap-3">
               <IntegrationRow label="Payment Gateway" value={settings.paymentGateway} onTest={() => onTest("paymentGateway", "Payment Gateway")} />
@@ -73,7 +73,7 @@ export function AdminSystemSettingsPage({ settings, auditLog, onChange, onToggle
             </div>
           </SettingsSection>
 
-          <div className="grid gap-3 rounded-xl border border-[#c6cdc8] bg-white p-5 shadow-sm">
+          <div className="grid gap-3 rounded-xl border border-[#c6cdc8] bg-white p-3 shadow-sm">
             <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#104d3f] px-4 text-sm font-extrabold text-white">
               <CheckCircle2 className="h-4 w-4" />
               Save Settings
@@ -110,10 +110,10 @@ export function AdminSystemSettingsPage({ settings, auditLog, onChange, onToggle
 
 export function SettingsSection({ title, detail, children }) {
   return (
-    <section className="rounded-xl border border-[#c6cdc8] bg-white p-5 shadow-sm">
+    <section className="rounded-xl border border-[#c6cdc8] bg-white p-3 shadow-sm">
       <h3 className="text-lg font-extrabold text-[#104d3f]">{title}</h3>
       <p className="mt-1 text-sm leading-relaxed text-[#66716b]">{detail}</p>
-      <div className="mt-5">{children}</div>
+      <div className="mt-3">{children}</div>
     </section>
   );
 }
@@ -159,9 +159,10 @@ export function IntegrationRow({ label, value, onTest }) {
         <strong className="text-sm text-[#202621]">{label}</strong>
         <ApprovalStatusBadge status={value} />
       </div>
-      <button type="button" onClick={onTest} className="min-h-10 rounded-lg bg-[#104d3f] px-3 text-sm font-extrabold text-white">
+      <button type="button" onClick={onTest} className="min-h-9 rounded-lg bg-[#104d3f] px-3 text-sm font-extrabold text-white">
         Test Connection
       </button>
     </div>
   );
 }
+

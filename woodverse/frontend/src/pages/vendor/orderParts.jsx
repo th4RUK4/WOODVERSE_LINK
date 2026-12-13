@@ -1,19 +1,18 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
   Factory,
   MessageSquare,
-  PackagePlus,
   Send,
 } from "lucide-react";
 import { parseOrderAmount } from "./format.js";
-import { getOrderFulfillmentPlan, getStoredVendorProducts } from "./orders.js";
+import { getOrderFulfillmentPlan, getStoredVendorProducts, vendorOrderNextActions } from "./orders.js";
 import { ModalShell, OrderInfo } from "./shared";
 
 export function ProductStat({ icon: Icon, label, value, warning = false }) {
   return (
-    <article className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm">
+    <article className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
       <div className="flex items-center justify-between gap-4">
         <span className={`grid h-11 w-11 place-items-center rounded-lg ${warning ? "bg-[#fff0f0] text-[#d24b53]" : "bg-[#eef4ef] text-[#115745]"}`}>
           <Icon className="h-5 w-5" />
@@ -27,7 +26,7 @@ export function ProductStat({ icon: Icon, label, value, warning = false }) {
 
 export function SupplyWarningPanel({ warnings, onReview }) {
   return (
-    <section className="rounded-xl border border-[#efb1b1] bg-[#fff0f0] p-5 shadow-sm">
+    <section className="rounded-xl border border-[#efb1b1] bg-[#fff0f0] p-3 shadow-sm">
       <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-start">
         <div>
           <div className="flex items-center gap-3">
@@ -58,7 +57,7 @@ export function SupplyCheckBadge({ check }) {
       ? "bg-[#fff0cd] text-[#8b5633]"
       : "bg-[#fff0f0] text-[#b10015]";
   return (
-    <span className={`w-fit rounded-full px-3 py-2 text-xs font-extrabold uppercase ${tone}`} title={check.message}>
+    <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${tone}`} title={check.message}>
       {check.label}
     </span>
   );
@@ -66,7 +65,7 @@ export function SupplyCheckBadge({ check }) {
 
 export function FulfillmentPlanPanel({ plan }) {
   return (
-    <section className="rounded-xl border border-[#d9d5cd] bg-white p-5">
+    <section className="rounded-xl border border-[#d9d5cd] bg-white p-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-semibold text-[#202621]">Stock Or Manufacture Decision</h3>
@@ -82,14 +81,14 @@ export function FulfillmentPlanPanel({ plan }) {
           const Icon = manufacture ? Factory : CheckCircle2;
           return (
             <article key={`${item.name}-${item.quantity}`} className="grid gap-3 rounded-lg border border-[#d9d5cd] bg-[#fbfaf6] p-4 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center">
-              <span className={`grid h-10 w-10 place-items-center rounded-lg ${manufacture ? "bg-[#fff0cd] text-[#8b5633]" : "bg-[#d9ecd8] text-[#115745]"}`}>
+              <span className={`grid h-9 w-9 place-items-center rounded-lg ${manufacture ? "bg-[#fff0cd] text-[#8b5633]" : "bg-[#d9ecd8] text-[#115745]"}`}>
                 <Icon className="h-5 w-5" />
               </span>
               <div className="min-w-0">
                 <strong className="block text-[#202621]">{item.name} x{item.quantity}</strong>
                 <span className="mt-1 block text-sm leading-relaxed text-[#66716b]">{item.reason}</span>
               </div>
-              <span className={`w-fit rounded-full px-3 py-2 text-xs font-extrabold uppercase ${manufacture ? "bg-[#fff0cd] text-[#8b5633]" : "bg-[#d9ecd8] text-[#115745]"}`}>
+              <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${manufacture ? "bg-[#fff0cd] text-[#8b5633]" : "bg-[#d9ecd8] text-[#115745]"}`}>
                 {item.label}
               </span>
             </article>
@@ -104,9 +103,9 @@ export function OrderDetailsModal({ order, supplyCheck, onClose, onStatus, onWor
   const fulfillmentPlan = getOrderFulfillmentPlan(order, getStoredVendorProducts());
   return (
     <ModalShell title={`${order.id} Details`} subtitle="Customer order details and fulfillment actions." onClose={onClose} size="large">
-      <div className="grid max-h-[calc(90vh-86px)] gap-5 overflow-y-auto px-5 py-5 sm:px-6">
+      <div className="grid max-h-[calc(90vh-86px)] gap-3 overflow-y-auto px-5 py-5 sm:px-6">
         <section className="grid gap-4 lg:grid-cols-[1fr_320px]">
-          <div className="rounded-xl border border-[#d9d5cd] bg-[#fbfaf6] p-5">
+          <div className="rounded-xl border border-[#d9d5cd] bg-[#fbfaf6] p-3">
             <div className="grid gap-4 sm:grid-cols-2">
               <OrderInfo label="Customer" value={order.customer} />
               <OrderInfo label="Order Date" value={order.date} />
@@ -117,19 +116,15 @@ export function OrderDetailsModal({ order, supplyCheck, onClose, onStatus, onWor
               <OrderInfo label="Production Work Order" value={order.workOrderId || "Not created yet"} />
             </div>
           </div>
-          <div className="grid content-start gap-3 rounded-xl border border-[#d9d5cd] bg-white p-5">
-            <span className={`w-fit rounded-full px-3 py-2 text-xs font-extrabold uppercase ${order.tone}`}>{order.status}</span>
-            <button onClick={() => onStatus(order, "Approved")} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
-              <CheckCircle2 className="h-4 w-4" />
-              Approve And Send To Production
-            </button>
-            <button onClick={() => onStatus(order, "Processing")} className="min-h-10 rounded-lg bg-[#ffd0a8] px-4 text-sm font-extrabold text-[#8b5633]">Mark Processing</button>
-            <button onClick={() => onStatus(order, "Completed")} className="min-h-10 rounded-lg bg-[#d9ecd8] px-4 text-sm font-extrabold text-[#115745]">Mark Completed</button>
-            <button onClick={() => onWorkOrder(order)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
-              <PackagePlus className="h-4 w-4" />
-              Create Work Order
-            </button>
-            <button onClick={() => onMessage(order)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
+          <div className="grid content-start gap-3 rounded-xl border border-[#d9d5cd] bg-white p-3">
+            <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${order.tone}`}>{order.status}</span>
+            {order.databaseId && (vendorOrderNextActions[order.statusCode] || []).map((action) => (
+              <button key={action.status} onClick={() => onStatus(order, action.status)} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+                <CheckCircle2 className="h-4 w-4" />
+                {action.label}
+              </button>
+            ))}
+            <button onClick={() => onMessage(order)} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
               <MessageSquare className="h-4 w-4" />
               Message Customer
             </button>
@@ -138,7 +133,7 @@ export function OrderDetailsModal({ order, supplyCheck, onClose, onStatus, onWor
 
         <FulfillmentPlanPanel plan={fulfillmentPlan} />
 
-        <section className={`rounded-xl border p-5 ${supplyCheck.level === "available" ? "border-[#b9d8c8] bg-[#f3faf4]" : "border-[#efb1b1] bg-[#fff0f0]"}`}>
+        <section className={`rounded-xl border p-3 ${supplyCheck.level === "available" ? "border-[#b9d8c8] bg-[#f3faf4]" : "border-[#efb1b1] bg-[#fff0f0]"}`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="font-semibold text-[#202621]">Supplier And Stock Check</h3>
@@ -153,7 +148,7 @@ export function OrderDetailsModal({ order, supplyCheck, onClose, onStatus, onWor
           </div>
         </section>
 
-        <section className="rounded-xl border border-[#d9d5cd] bg-[#fbfaf6] p-5">
+        <section className="rounded-xl border border-[#d9d5cd] bg-[#fbfaf6] p-3">
           <h3 className="font-semibold text-[#202621]">Fulfillment Timeline</h3>
           <div className="mt-4 grid gap-3">
             {["Order received", "Material check", "Production scheduled", "Quality review", "Ready for delivery"].map((step, index) => (
@@ -184,7 +179,7 @@ export function AllOrdersModal({ orders, onClose }) {
               <button
                 key={item}
                 onClick={() => setStatus(item)}
-                className={`min-h-10 rounded-lg px-3 text-sm font-extrabold transition ${status === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541] hover:bg-[#e3ddd2]"}`}
+                className={`min-h-9 rounded-lg px-3 text-sm font-extrabold transition ${status === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541] hover:bg-[#e3ddd2]"}`}
               >
                 {item}
               </button>
@@ -217,7 +212,7 @@ export function AllOrdersModal({ orders, onClose }) {
                 <span className="font-semibold text-[#3d4541]">{order.product}</span>
                 <span className="text-[#66716b]">{order.dueDate}</span>
                 <strong>{order.amount}</strong>
-                <span className={`w-fit rounded-full px-3 py-2 text-xs font-extrabold uppercase ${order.tone}`}>{order.status}</span>
+                <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${order.tone}`}>{order.status}</span>
               </article>
             ))}
           </div>
@@ -229,7 +224,7 @@ export function AllOrdersModal({ orders, onClose }) {
 
 export function NewOrderModal({ onClose, onSubmit }) {
   const [form, setForm] = useState({
-    customer: "Nimali Fernando",
+    customer: "Demo Customer 7",
     product: "Custom teak dining table",
     amount: "LKR 180,000",
     dueDate: "2026-08-15",
@@ -248,20 +243,20 @@ export function NewOrderModal({ onClose, onSubmit }) {
       <form onSubmit={handleSubmit} className="grid gap-4 px-5 py-5 sm:px-6">
         <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
           Customer Name
-          <input required value={form.customer} onChange={(event) => updateField("customer", event.target.value)} className="min-h-11 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
+          <input required value={form.customer} onChange={(event) => updateField("customer", event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
         </label>
         <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
           Product
-          <input required value={form.product} onChange={(event) => updateField("product", event.target.value)} className="min-h-11 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
+          <input required value={form.product} onChange={(event) => updateField("product", event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
             Amount
-            <input required value={form.amount} onChange={(event) => updateField("amount", event.target.value)} className="min-h-11 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
+            <input required value={form.amount} onChange={(event) => updateField("amount", event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
           </label>
           <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
             Due Date
-            <input required type="date" value={form.dueDate} onChange={(event) => updateField("dueDate", event.target.value)} className="min-h-11 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
+            <input required type="date" value={form.dueDate} onChange={(event) => updateField("dueDate", event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
           </label>
         </div>
         <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
@@ -269,7 +264,7 @@ export function NewOrderModal({ onClose, onSubmit }) {
           <textarea value={form.notes} onChange={(event) => updateField("notes", event.target.value)} rows={3} className="rounded-lg border border-[#c4cbc7] px-3 py-2 font-semibold outline-none focus:border-[#115745]" />
         </label>
         <div className="flex flex-wrap justify-end gap-3 border-t border-[#d9d5cd] pt-4">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
+          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
           <button type="submit" className="min-h-11 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">Create Order</button>
         </div>
       </form>
@@ -280,7 +275,7 @@ export function NewOrderModal({ onClose, onSubmit }) {
 export function WorkOrderModal({ onClose, onSubmit }) {
   const [form, setForm] = useState({
     orderId: "#WV-9482",
-    customer: "Kasun Wijesinghe",
+    customer: "Demo Customer 3",
     product: "Royal teak lounge chair",
     stage: "Carpentry",
     priority: "High Priority",
@@ -320,21 +315,21 @@ export function WorkOrderModal({ onClose, onSubmit }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
             Order ID
-            <input required value={form.orderId} onChange={(event) => updateField("orderId", event.target.value)} className="min-h-11 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
+            <input required value={form.orderId} onChange={(event) => updateField("orderId", event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
           </label>
           <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
             Customer
-            <input required value={form.customer} onChange={(event) => updateField("customer", event.target.value)} className="min-h-11 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
+            <input required value={form.customer} onChange={(event) => updateField("customer", event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
           </label>
         </div>
         <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
           Product
-          <input required value={form.product} onChange={(event) => updateField("product", event.target.value)} className="min-h-11 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
+          <input required value={form.product} onChange={(event) => updateField("product", event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
             Production Stage
-            <select value={form.stage} onChange={(event) => updateField("stage", event.target.value)} className="min-h-11 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]">
+            <select value={form.stage} onChange={(event) => updateField("stage", event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]">
               <option>Carpentry</option>
               <option>Polishing</option>
               <option>Upholstery</option>
@@ -344,7 +339,7 @@ export function WorkOrderModal({ onClose, onSubmit }) {
           </label>
           <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
             Priority
-            <select value={form.priority} onChange={(event) => updateField("priority", event.target.value)} className="min-h-11 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]">
+            <select value={form.priority} onChange={(event) => updateField("priority", event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]">
               <option>High Priority</option>
               <option>Normal Priority</option>
               <option>Low Priority</option>
@@ -354,26 +349,27 @@ export function WorkOrderModal({ onClose, onSubmit }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
             Quantity
-            <input required min="1" type="number" value={form.quantity} onChange={(event) => updateField("quantity", event.target.value)} className="min-h-11 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
+            <input required min="1" type="number" value={form.quantity} onChange={(event) => updateField("quantity", event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
           </label>
           <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
             Due Date
-            <input required type="date" value={form.dueDate} onChange={(event) => updateField("dueDate", event.target.value)} className="min-h-11 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
+            <input required type="date" value={form.dueDate} onChange={(event) => updateField("dueDate", event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
           </label>
         </div>
         <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
           Assigned To
-          <input required value={form.assignedTo} onChange={(event) => updateField("assignedTo", event.target.value)} className="min-h-11 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
+          <input required value={form.assignedTo} onChange={(event) => updateField("assignedTo", event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] px-3 font-semibold outline-none focus:border-[#115745]" />
         </label>
         <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
           Notes
           <textarea value={form.notes} onChange={(event) => updateField("notes", event.target.value)} rows={3} className="rounded-lg border border-[#c4cbc7] px-3 py-2 font-semibold outline-none focus:border-[#115745]" />
         </label>
         <div className="flex flex-wrap justify-end gap-3 border-t border-[#d9d5cd] pt-4">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
+          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
           <button type="submit" className="min-h-11 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">Create Work Order</button>
         </div>
       </form>
     </ModalShell>
   );
 }
+

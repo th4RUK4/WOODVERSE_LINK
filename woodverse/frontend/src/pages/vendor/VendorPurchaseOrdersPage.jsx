@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
   CheckCircle2,
   ClipboardList,
@@ -86,7 +86,7 @@ export function VendorPurchaseOrdersPage() {
     appendStoredList(supplierNotificationsStorageKey, {
       id: `spo-${Date.now()}`,
       type: "Purchase Order",
-      title: `New purchase order ${nextId} from Perera Artisan Works`,
+      title: `New purchase order ${nextId} from Demo Woodworks`,
       detail: `${numericQuantity} ${unit} of ${material} for ${linkedWork}. Total LKR ${draftTotal.toLocaleString("en-US")}. Due ${dueDate}.`,
       time: "Just now",
       priority: "High",
@@ -110,8 +110,8 @@ export function VendorPurchaseOrdersPage() {
         <section className="min-w-0">
           <VendorHeader onAction={setNotice} onNotifications={() => setNotice("Supplier purchase order notifications are sent to the supplier portal.")} unreadCount={0} status="Purchase Orders" />
 
-          <div className="mx-auto grid w-full max-w-[1480px] gap-6 px-5 py-6 sm:px-8 lg:px-10">
-            <section className="grid gap-5">
+          <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
+            <section className="grid gap-3">
               <div>
                 <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
                 <h1 className="mt-2 text-3xl font-semibold leading-tight text-[#202621]">Purchase Orders</h1>
@@ -129,15 +129,15 @@ export function VendorPurchaseOrdersPage() {
               <ProductStat icon={CheckCircle2} label="Received" value={String(receivedCount).padStart(2, "0")} />
             </section>
 
-            <section className="grid gap-6 xl:grid-cols-[420px_minmax(0,1fr)]">
-              <form onSubmit={createPurchaseOrder} className="grid content-start gap-4 rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm sm:p-6">
+            <section className="grid gap-4 xl:grid-cols-[420px_minmax(0,1fr)]">
+              <form onSubmit={createPurchaseOrder} className="grid content-start gap-4 rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
                 <div>
                   <h2 className="text-xl font-semibold text-[#202621]">Create Vendor Purchase Order</h2>
                   <p className="mt-1 text-sm text-[#66716b]">Send a confirmed material order to the selected supplier.</p>
                 </div>
                 <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
                   Supplier
-                  <select value={supplierId} onChange={(event) => selectSupplier(event.target.value)} className="min-h-11 rounded-lg border border-[#c4cbc7] bg-white px-3 font-semibold outline-none transition focus:border-[#115745]">
+                  <select value={supplierId} onChange={(event) => selectSupplier(event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-3 font-semibold outline-none transition focus:border-[#115745]">
                     {vendorSupplierDirectory.map((supplier) => (
                       <option key={supplier.id} value={supplier.id}>{supplier.name}</option>
                     ))}
@@ -175,7 +175,7 @@ export function VendorPurchaseOrdersPage() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {["All", "Draft", "Sent", "Supplier Confirmed", "In Transit", "Received", "Cancelled"].map((item) => (
-                      <button key={item} onClick={() => setStatus(item)} className={`min-h-10 rounded-lg px-3 text-sm font-extrabold ${status === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
+                      <button key={item} onClick={() => setStatus(item)} className={`min-h-9 rounded-lg px-3 text-sm font-extrabold ${status === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
                         {item}
                       </button>
                     ))}
@@ -183,7 +183,7 @@ export function VendorPurchaseOrdersPage() {
                 </div>
                 <div className="divide-y divide-[#d9d5cd]">
                   {filteredOrders.map((order) => (
-                    <article key={order.id} className="grid grid-cols-[0.9fr_1.2fr_1fr_1fr_1fr_1fr] items-center gap-4 px-5 py-5 text-sm max-xl:grid-cols-1 sm:px-6">
+                    <article key={order.id} className="grid grid-cols-[0.9fr_1.2fr_1fr_1fr_1fr_1fr] items-center gap-4 px-5 py-3 text-sm max-xl:grid-cols-1 sm:px-6">
                       <div>
                         <strong className="text-[#202621]">{order.id}</strong>
                         <p className="mt-1 text-xs font-bold uppercase text-[#66716b]">{order.linkedWork}</p>
@@ -192,7 +192,7 @@ export function VendorPurchaseOrdersPage() {
                       <span>{order.quantity} {order.unit} {order.material}</span>
                       <strong>LKR {Number(order.total || 0).toLocaleString("en-US")}</strong>
                       <span className="text-[#66716b]">Due {order.dueDate}</span>
-                      <select value={order.status} onChange={(event) => updatePurchaseOrderStatus(order, event.target.value)} className={`min-h-10 w-fit rounded-lg border border-[#c4cbc7] bg-white px-3 text-xs font-extrabold uppercase outline-none ${getPurchaseOrderTone(order.status)}`}>
+                      <select value={order.status} onChange={(event) => updatePurchaseOrderStatus(order, event.target.value)} className={`min-h-9 w-fit rounded-lg border border-[#c4cbc7] bg-white px-3 text-xs font-extrabold uppercase outline-none ${getPurchaseOrderTone(order.status)}`}>
                         <option>Draft</option>
                         <option>Sent</option>
                         <option>Supplier Confirmed</option>
@@ -203,7 +203,7 @@ export function VendorPurchaseOrdersPage() {
                     </article>
                   ))}
                 </div>
-                {filteredOrders.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-5 text-sm font-semibold text-[#66716b]">No vendor purchase orders match this filter.</p>}
+                {filteredOrders.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-[#66716b]">No vendor purchase orders match this filter.</p>}
               </section>
             </section>
           </div>
@@ -212,3 +212,4 @@ export function VendorPurchaseOrdersPage() {
     </main>
   );
 }
+

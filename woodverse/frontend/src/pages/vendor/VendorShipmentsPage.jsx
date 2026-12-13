@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Boxes,
@@ -29,7 +29,7 @@ export function VendorShipmentsPage() {
   const [draft, setDraft] = useState({
     type: "Customer Delivery",
     reference: "#WV-9482",
-    contact: "Kasun Wijesinghe",
+    contact: "Demo Customer 3",
     destination: "Colombo 07",
     carrier: "Lanka Freight",
     date: "2026-08-04",
@@ -87,7 +87,7 @@ export function VendorShipmentsPage() {
         <section className="min-w-0">
           <VendorHeader onAction={setNotice} onNotifications={() => setNotice("Shipment notifications are connected to customer and supplier updates.")} unreadCount={0} status="Shipments" />
 
-          <div className="mx-auto grid w-full max-w-[1480px] gap-6 px-5 py-6 sm:px-8 lg:px-10">
+          <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3">
               <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
               <h1 className="text-3xl font-semibold leading-tight text-[#202621]">Shipments</h1>
@@ -105,8 +105,8 @@ export function VendorShipmentsPage() {
               <ProductStat icon={AlertTriangle} label="Delayed" value={String(delayedCount).padStart(2, "0")} warning />
             </section>
 
-            <section className="grid gap-6 xl:grid-cols-[420px_minmax(0,1fr)]">
-              <form onSubmit={createShipment} className="grid content-start gap-4 rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm sm:p-6">
+            <section className="grid gap-4 xl:grid-cols-[420px_minmax(0,1fr)]">
+              <form onSubmit={createShipment} className="grid content-start gap-4 rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
                 <div>
                   <h2 className="text-xl font-semibold text-[#202621]">Create Shipment</h2>
                   <p className="mt-1 text-sm text-[#66716b]">Use outbound for customers and inbound for supplier materials.</p>
@@ -135,7 +135,7 @@ export function VendorShipmentsPage() {
                   </label>
                   <div className="flex flex-wrap gap-2">
                     {["All", "Customer Delivery", "Inbound Material", "Scheduled", "Ready for Dispatch", "In Transit", "Delivered", "Delayed", "Cancelled"].map((item) => (
-                      <button key={item} onClick={() => setStatus(item)} className={`min-h-10 rounded-lg px-3 text-sm font-extrabold ${status === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
+                      <button key={item} onClick={() => setStatus(item)} className={`min-h-9 rounded-lg px-3 text-sm font-extrabold ${status === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
                         {item}
                       </button>
                     ))}
@@ -147,7 +147,7 @@ export function VendorShipmentsPage() {
                 </div>
                 <div className="divide-y divide-[#d9d5cd]">
                   {filteredShipments.map((shipment) => (
-                    <article key={shipment.id} className="grid grid-cols-[.9fr_1fr_1.1fr_1fr_1fr_.9fr_auto] items-center gap-4 px-5 py-5 text-sm max-xl:grid-cols-1 sm:px-6">
+                    <article key={shipment.id} className="grid grid-cols-[.9fr_1fr_1.1fr_1fr_1fr_.9fr_auto] items-center gap-4 px-5 py-3 text-sm max-xl:grid-cols-1 sm:px-6">
                       <div>
                         <strong className="text-[#202621]">{shipment.id}</strong>
                         <p className="mt-1 text-xs font-bold uppercase text-[#66716b]">{shipment.carrier}</p>
@@ -157,7 +157,7 @@ export function VendorShipmentsPage() {
                       <span>{shipment.contact}</span>
                       <span>{shipment.destination}</span>
                       <span className="text-[#66716b]">{shipment.date}</span>
-                      <select value={shipment.status} onChange={(event) => updateShipmentStatus(shipment, event.target.value)} className={`min-h-10 w-fit rounded-lg border border-[#c4cbc7] bg-white px-3 text-xs font-extrabold uppercase outline-none ${getShipmentTone(shipment.status)}`}>
+                      <select value={shipment.status} onChange={(event) => updateShipmentStatus(shipment, event.target.value)} className={`min-h-9 w-fit rounded-lg border border-[#c4cbc7] bg-white px-3 text-xs font-extrabold uppercase outline-none ${getShipmentTone(shipment.status)}`}>
                         <option>Scheduled</option>
                         <option>Ready for Dispatch</option>
                         <option>In Transit</option>
@@ -168,7 +168,7 @@ export function VendorShipmentsPage() {
                     </article>
                   ))}
                 </div>
-                {filteredShipments.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-5 text-sm font-semibold text-[#66716b]">No shipments match this filter.</p>}
+                {filteredShipments.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-[#66716b]">No shipments match this filter.</p>}
               </section>
             </section>
           </div>
@@ -177,3 +177,4 @@ export function VendorShipmentsPage() {
     </main>
   );
 }
+

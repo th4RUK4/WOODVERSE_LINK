@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -30,7 +30,7 @@ export function AdminCategoriesPage({ categories, onCreate, onUpdate, onMove }) 
   const totalProducts = categories.reduce((sum, category) => sum + Number(category.products || 0), 0);
 
   return (
-    <section className="grid gap-6">
+    <section className="grid gap-4">
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
         <div>
           <h2 className="text-2xl font-extrabold text-[#104d3f]">Categories</h2>
@@ -103,7 +103,7 @@ export function AdminCategoriesPage({ categories, onCreate, onUpdate, onMove }) 
               ))}
             </tbody>
           </table>
-          {filteredCategories.length === 0 && <p className="p-5 text-sm font-semibold text-[#66716b]">No categories match this filter.</p>}
+          {filteredCategories.length === 0 && <p className="p-3 text-sm font-semibold text-[#66716b]">No categories match this filter.</p>}
         </div>
       </section>
 
@@ -113,3 +113,4 @@ export function AdminCategoriesPage({ categories, onCreate, onUpdate, onMove }) 
     </section>
   );
 }
+

@@ -80,10 +80,11 @@ export function VendorProductsPage() {
   };
 
   const updateStatus = (id, nextStatus) => {
+    const targetProduct = products.find((item) => item.id === id);
     setProducts((items) => items.map((item) => (item.id === id ? { ...item, status: nextStatus } : item)));
     setStatus(nextStatus);
     setQuery("");
-    publishAdminEvent("Vendor", `Order ${order.id} ${nextStatus.toLowerCase()}`, `Vendor updated ${order.customer}'s order to ${nextStatus}.${approvalResult?.workOrder ? ` Work order ${approvalResult.workOrder.id} is linked.` : ""}`, nextStatus === "Approved" ? "High" : "Normal");
+    publishAdminEvent("Vendor", `Product ${id} ${nextStatus.toLowerCase()}`, `Vendor updated product "${targetProduct?.name || id}" status to ${nextStatus}.`, nextStatus === "Archived" ? "Normal" : "High");
     setNotice(`Product ${id} marked as ${nextStatus}.`);
   };
 
@@ -100,8 +101,8 @@ export function VendorProductsPage() {
         <section className="min-w-0">
           <VendorHeader onAction={setNotice} onNotifications={() => setNotice("Notifications are available from the Dashboard page.")} unreadCount={0} status="Products" />
 
-          <div className="mx-auto grid w-full max-w-[1480px] gap-6 px-5 py-6 sm:px-8 lg:px-10">
-            <section className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
+          <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
+            <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
                 <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
                 <h1 className="mt-2 text-3xl font-semibold leading-tight text-[#202621]">Products</h1>
@@ -125,15 +126,23 @@ export function VendorProductsPage() {
               <ProductStat icon={AlertTriangle} label="Low Stock" value={String(lowStockCount).padStart(2, "0")} warning />
             </section>
 
-            <section className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm sm:p-6">
+            <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
               <div className="mb-5 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
                 <label className="flex min-h-11 items-center rounded-lg border border-[#c4cbc7] bg-white px-3 text-[#747a76]">
                   <Search className="h-4 w-4 shrink-0" />
                   <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-3 text-sm font-semibold outline-none" placeholder="Search products, category, material..." />
                 </label>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-1 rounded-2xl border border-slate-200/70 bg-[#eceef1] p-1.5 shadow-inner dark:border-white/10 dark:bg-[#192420]">
                   {["All", "Published", "Draft", "Archived"].map((item) => (
-                    <button key={item} onClick={() => setStatus(item)} className={`min-h-10 rounded-lg px-4 text-sm font-extrabold ${status === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
+                    <button
+                      key={item}
+                      onClick={() => setStatus(item)}
+                      className={`min-h-8 rounded-xl px-4 text-xs font-semibold transition-all duration-200 ${
+                        status === item
+                          ? "bg-white text-[#253243] shadow-[0_2px_5px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.04)] dark:bg-[#25352f] dark:text-emerald-100"
+                          : "bg-transparent text-[#5a6878] hover:text-[#253243] dark:text-stone-400 dark:hover:text-stone-100"
+                      }`}
+                    >
                       {item}
                     </button>
                   ))}
@@ -145,7 +154,7 @@ export function VendorProductsPage() {
                   <ProductCard key={product.id} product={product} onEdit={() => openEditProduct(product)} onRestock={() => restockProduct(product)} onStatus={updateStatus} />
                 ))}
               </div>
-              {filteredProducts.length === 0 && <p className="rounded-lg bg-[#f8f4ec] p-5 text-sm font-semibold text-[#66716b]">No products match this filter.</p>}
+              {filteredProducts.length === 0 && <p className="rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-[#66716b]">No products match this filter.</p>}
             </section>
           </div>
         </section>
@@ -208,7 +217,7 @@ export function ProductFormModal({ product, onClose, onSubmit }) {
     price: product?.price || "",
     stock: product?.stock ?? 1,
     status: product?.status || "Draft",
-    image: product?.image || "/assets/workspace-desk-neutral.png",
+    image: product?.image || "/assets/workspace-desk-neutral.webp",
   });
   const [error, setError] = useState("");
 
@@ -255,11 +264,11 @@ export function ProductFormModal({ product, onClose, onSubmit }) {
             <SettingsInput label="Price" value={form.price} onChange={(value) => updateField("price", value)} />
             <SettingsInput label="Stock" type="number" value={form.stock} onChange={(value) => updateField("stock", value)} />
           </div>
-          <SettingsSelect label="Image" value={form.image} options={["/assets/workspace-desk-neutral.png", "/assets/product-walnut-task-table.png", "/assets/royal-majesty-sofa-set.png", "/assets/signature-bedframe.png", "/assets/product-carved-gift-box.png", "/assets/product-modular-shelf-unit.png"]} onChange={(value) => updateField("image", value)} />
+          <SettingsSelect label="Image" value={form.image} options={["/assets/workspace-desk-neutral.webp", "/assets/product-walnut-task-table.webp", "/assets/royal-majesty-sofa-set.webp", "/assets/signature-bedframe.webp", "/assets/product-carved-gift-box.webp", "/assets/product-modular-shelf-unit.webp"]} onChange={(value) => updateField("image", value)} />
           <SettingsSelect label="Status" value={form.status} options={["Draft", "Published", "Archived"]} onChange={(value) => updateField("status", value)} />
         </div>
         <div className="sticky bottom-0 flex flex-wrap justify-end gap-3 border-t border-[#d9d5cd] bg-white px-5 py-4 sm:px-6">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
+          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
           <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
             <Save className="h-4 w-4" />
             {product ? "Save Product" : "Add Product"}
@@ -269,3 +278,4 @@ export function ProductFormModal({ product, onClose, onSubmit }) {
     </ModalShell>
   );
 }
+

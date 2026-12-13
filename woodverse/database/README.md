@@ -1,34 +1,39 @@
 # Database
 
-PostgreSQL schema and seed data for WoodVerse.
+The canonical schema is managed via migrations in `backend/api/src/migrations/`.
 
-## Contents
+Run:
 
-- `schema.sql` - Database schema with tables, indexes, and constraints
-- `seed.sql` - Seed data for development
-
-## Setup
-
-1. Create a PostgreSQL database:
-    ```bash
-    createdb woodverse
-    ```
-
-2. Apply the schema:
-    ```bash
-    psql -d woodverse -f database/schema.sql
-    ```
-
-3. Apply seed data (optional):
-    ```bash
-    psql -d woodverse -f database/seed.sql
-    ```
-
-## Connection
-
-Set the `DATABASE_URL` environment variable:
-```
-DATABASE_URL=postgresql://woodverse:woodverse@localhost:5432/woodverse
+```bash
+npm run migrate --workspace=backend/api
 ```
 
-The API service (`backend/api`) connects to this database on startup.
+## Development seed data
+
+Seed data is split into use-case files in `database/seeds/`:
+
+- `00_reset.sql` - clears seeded tables
+- `01_users.sql` - vendor accounts
+- `02_vendors.sql` - vendor profiles
+- `03_products.sql` - catalog products
+- `04_fabric_options.sql` - fabric customization choices
+- `05_paint_options.sql` - paint customization choices
+- `06_product_customizations.sql` - product-specific customization mappings
+- `07_customization_requests.sql` - sample customer requests
+- `08_orders.sql` - order lifecycle examples
+- `09_quotations.sql` - quotation examples
+- `10_messages.sql` - chat/message examples
+
+Run the complete seed from the repository root:
+
+```bash
+psql "$DATABASE_URL" -f woodverse/database/seed.sql
+```
+
+Individual files can be run independently when their prerequisite seed data exists. Run `00_reset.sql` first, then the files in numeric order:
+
+```bash
+psql "$DATABASE_URL" -f woodverse/database/seeds/00_reset.sql
+psql "$DATABASE_URL" -f woodverse/database/seeds/01_users.sql
+psql "$DATABASE_URL" -f woodverse/database/seeds/02_vendors.sql
+```

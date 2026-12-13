@@ -1,0 +1,22 @@
+INSERT INTO vendors (id, user_id, business_name, registration_number, description, verification_status, documents)
+VALUES
+  ('00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000101', 'Moratuwa Crafts', 'WV-VEN-0001', 'Specializing in Burmese Teak reproductions since 1992.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000202', '00000000-0000-4000-8000-000000000102', 'Ceylon Woods', 'WV-VEN-0002', 'Certified sustainable Mahogany experts from Kurunegala.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000203', '00000000-0000-4000-8000-000000000103', 'Urban Log', 'WV-VEN-0003', 'Modern, ergonomic office furniture specialists.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000204', '00000000-0000-4000-8000-000000000104', 'Grand Timber', 'WV-VEN-0004', 'Premium bedroom, living-room, and bespoke hardwood furniture.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000205', '00000000-0000-4000-8000-000000000105', 'Lumbini Timber Studio', 'WV-VEN-0005', 'Custom desks, dining pieces, and made-to-order teak furniture.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000206', '00000000-0000-4000-8000-000000000106', 'Kandy Hardwood Works', 'WV-VEN-0006', 'Hardwood beds, wardrobes, and traditional storage furniture.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000207', '00000000-0000-4000-8000-000000000107', 'Galle Craft House', 'WV-VEN-0007', 'Coastal-inspired home accents and wooden gift products.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000208', '00000000-0000-4000-8000-000000000108', 'Kurunegala Joinery', 'WV-VEN-0008', 'Joinery, shelving, sideboards, and living-room furniture.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000209', '00000000-0000-4000-8000-000000000109', 'Colombo Wood Lab', 'WV-VEN-0009', 'Compact urban furniture for apartments and workspaces.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000210', '00000000-0000-4000-8000-000000000110', 'Negombo Artisan Co', 'WV-VEN-0010', 'Handmade gift sets, trays, and decorative wooden accessories.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000211', '00000000-0000-4000-8000-000000000111', 'Matara Home Craft', 'WV-VEN-0011', 'Dining, lounge, and planter furniture for modern homes.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000212', '00000000-0000-4000-8000-000000000112', 'Jaffna Timber Works', 'WV-VEN-0012', 'Durable hardwood furniture with regional craft detailing.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000213', '00000000-0000-4000-8000-000000000113', 'Nuwara Oak Studio', 'WV-VEN-0013', 'Oak wardrobes, bedroom sets, and premium storage furniture.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000214', '00000000-0000-4000-8000-000000000114', 'Ratnapura Woodline', 'WV-VEN-0014', 'Rosewood consoles, display tables, and polished home accents.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000215', '00000000-0000-4000-8000-000000000115', 'Anuradhapura Craft Mill', 'WV-VEN-0015', 'Traditional hardwood furniture and carved keepsake pieces.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000216', '00000000-0000-4000-8000-000000000116', 'Batticaloa Cane Works', 'WV-VEN-0016', 'Cane seating, lounge chairs, and breezy living-room pieces.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000217', '00000000-0000-4000-8000-000000000117', 'Trinco Coastal Craft', 'WV-VEN-0017', 'Lightweight coastal decor, bamboo sets, and small furniture.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000218', '00000000-0000-4000-8000-000000000118', 'Ella Wood Studio', 'WV-VEN-0018', 'Mountain-home furniture, planter stands, and warm wood accents.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000219', '00000000-0000-4000-8000-000000000119', 'Hikkaduwa Gift Works', 'WV-VEN-0019', 'Gift boards, keepsake boxes, and handcrafted tabletop products.', 'approved', '[]'::jsonb),
+  ('00000000-0000-4000-8000-000000000220', '00000000-0000-4000-8000-000000000120', 'Panadura Furniture Co', 'WV-VEN-0020', 'Everyday furniture, desks, tables, and storage for family homes.', 'approved', '[]'::jsonb);

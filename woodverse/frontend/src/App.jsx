@@ -1,6 +1,7 @@
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, lazy } from "react";
 import { Header } from "./components/Header";
 import { ChatLauncher } from "./components/LayoutParts";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { products as fallbackProducts } from "./data/catalog";
 import {
   AdminDashboardPage,
@@ -33,22 +34,21 @@ import {
   resolvePage,
   standalonePages,
 } from "./config/routes";
-import { apiRequest, getSession, navigate, signOut } from "./utils";
-import {
-  CatalogPage,
-  CartPage,
-  CategoryPage,
-  ChatbotPage,
-  DeliveryPage,
-  FeaturesPage,
-  ForgotPasswordPage,
-  HomePage,
-  LoginPage,
-  PaymentPage,
-  ProductDetailsPage,
-  ProfilePage,
-  SellerPage,
-} from "./pages/customer/index";
+import { apiRequest, getSession, navigate, signOut, storeAuth } from "./utils";
+import { HomePage } from "./pages/customer/HomePage";
+import { CatalogPage, CategoryPage } from "./pages/customer/CatalogPage";
+import { CartPage } from "./pages/customer/CartPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
+
+const DeliveryPage = lazy(() => import("./pages/customer/DeliveryPage").then((m) => ({ default: m.DeliveryPage })));
+const PaymentPage = lazy(() => import("./pages/customer/PaymentPage").then((m) => ({ default: m.PaymentPage })));
+const ProductDetailsPage = lazy(() => import("./pages/customer/ProductDetailsPage").then((m) => ({ default: m.ProductDetailsPage })));
+const ChatbotPage = lazy(() => import("./pages/customer/ChatbotPage").then((m) => ({ default: m.ChatbotPage })));
+const SellerPage = lazy(() => import("./pages/customer/SellerPage").then((m) => ({ default: m.SellerPage })));
+const FeaturesPage = lazy(() => import("./pages/customer/FeaturesPage").then((m) => ({ default: m.FeaturesPage })));
+const LoginPage = lazy(() => import("./pages/customer/LoginPage").then((m) => ({ default: m.LoginPage })));
+const ForgotPasswordPage = lazy(() => import("./pages/customer/ForgotPasswordPage").then((m) => ({ default: m.ForgotPasswordPage })));
+const ProfilePage = lazy(() => import("./pages/customer/ProfilePage").then((m) => ({ default: m.ProfilePage })));
 
 export default function App() {
   const [path, setPath] = useState(window.location.pathname.replace(/\/$/, "") || "/");
@@ -60,10 +60,14 @@ export default function App() {
       return path === "/" ? "dark" : "light";
     }
   });
-  const [cart, setCart] = useState([
-    { ...fallbackProducts[0], quantity: 1 },
-    { ...fallbackProducts[1], quantity: 1 },
-  ]);
+  const [cart, setCart] = useState(() => {
+    try {
+      const saved = localStorage.getItem("woodverse-cart");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   // The session is re-read on every relevant change, so the UI cannot be logged in
   // without a token the server would also accept.
   const [session, setSession] = useState(() => getSession());
@@ -93,11 +97,21 @@ export default function App() {
 
   useEffect(() => {
     const onUnauthorized = () => setSession(null);
+    // FIX FE-001: Only sign out when an auth key is removed in another tab.
+    // Listen for any of the auth keys being cleared (not just woodverse-api-user).
+    // Previously this listened to ANY storage event, so adding to cart in one tab
+    // would log the user out in another tab.
+    const AUTH_KEYS = ["woodverse-api-user", "woodverse-auth-token", "woodverse-authenticated"];
+    const onStorage = (event) => {
+      if (AUTH_KEYS.includes(event.key) && event.newValue === null) {
+        setSession(null);
+      }
+    };
     window.addEventListener("woodverse:unauthorized", onUnauthorized);
-    window.addEventListener("storage", onUnauthorized);
+    window.addEventListener("storage", onStorage);
     return () => {
       window.removeEventListener("woodverse:unauthorized", onUnauthorized);
-      window.removeEventListener("storage", onUnauthorized);
+      window.removeEventListener("storage", onStorage);
     };
   }, []);
 
@@ -114,6 +128,30 @@ export default function App() {
       localStorage.setItem("woodverse-theme", theme);
     } catch {}
   }, [theme]);
+
+  // Persist cart to localStorage whenever it changes.
+  useEffect(() => {
+    try {
+      localStorage.setItem("woodverse-cart", JSON.stringify(cart));
+    } catch {}
+  }, [cart]);
+
+  // Restore session from the HttpOnly cookie on first mount by calling /api/auth/me.
+  // The cookie is sent automatically via credentials:'include' in apiRequest.
+  useEffect(() => {
+    apiRequest("/api/auth/me")
+      .then(({ user }) => {
+        if (user) {
+          storeAuth({ user });
+          setSession(getSession());
+        }
+      })
+      .catch(() => {
+        // 401 is handled inside apiRequest (clearAuth + woodverse:unauthorized event).
+        // Do not clear auth on network errors so offline users keep their session.
+      });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleAuthSuccess = () => {
     setSession(getSession());
@@ -156,54 +194,57 @@ export default function App() {
   }, [session, path]);
 
   return (
-    <div className={theme === "dark" ? "min-h-screen bg-[#191d1c] text-stone-100" : "min-h-screen bg-paper text-ink"}>
-      {!isAuthPage && !isStandalonePage && page !== "home" && <Header path={path} theme={theme} cartCount={cartCount} isLoggedIn={isLoggedIn} onToggleTheme={toggleTheme} onLogout={handleLogout} />}
+    <div className={theme === "dark" ? "min-h-screen bg-forest-950 text-brand-100" : "min-h-screen bg-paper text-ink"}>
+      {!isAuthPage && !isStandalonePage && page !== "home" && <Header path={path} theme={theme} cartCount={cartCount} isLoggedIn={isLoggedIn} onToggleTheme={toggleTheme} onLogout={handleLogout} showChatLink={["shop", "furniture", "gifts"].includes(page)} />}
       {isBlocked ? (
         <RouteLoading standalone={isStandalonePage} />
       ) : (
-      <Suspense fallback={<RouteLoading standalone={isStandalonePage} />}>
-        {page === "home" && <HomePage addToCart={(item) => addToCart(item, setCart)} />}
-        {page === "features" && <FeaturesPage />}
-        {page === "shop" && <CatalogPage title="Explore All WoodVerse Collections" subtitle="Browse furniture, wooden gifts, and timber products from verified Sri Lankan vendors." items={catalogProducts} addToCart={(item) => addToCart(item, setCart)} />}
-        {page === "furniture" && <CategoryPage type="furniture" items={catalogProducts} addToCart={(item) => addToCart(item, setCart)} />}
-        {page === "gifts" && <CategoryPage type="gift" items={catalogProducts} addToCart={(item) => addToCart(item, setCart)} />}
-        {page === "productDetails" && <ProductDetailsPage product={selectedProduct} catalogItems={catalogProducts} addToCart={(item) => addToCart(item, setCart)} />}
-        {page === "cart" && <CartPage cart={cart} setCart={setCart} />}
-        {page === "delivery" && <DeliveryPage cart={cart} />}
-        {page === "payment" && <PaymentPage cart={cart} setCart={setCart} catalogItems={catalogProducts} />}
-        {page === "chatbot" && <ChatbotPage />}
-        {page === "seller" && <SellerPage />}
-        {page === "vendorDashboard" && <VendorDashboardPage />}
-        {page === "vendorProducts" && <VendorProductsPage />}
-        {page === "vendorCustomerOrders" && <VendorCustomerOrdersPage />}
-        {page === "vendorQuotations" && <VendorQuotationsPage />}
-        {page === "vendorProduction" && <VendorProductionTrackingPage />}
-        {page === "vendorSuppliers" && <VendorSuppliersPage />}
-        {page === "vendorPurchaseOrders" && <VendorPurchaseOrdersPage />}
-        {page === "vendorInventory" && <VendorInventoryPage />}
-        {page === "vendorWarehouses" && <VendorWarehousesPage />}
-        {page === "vendorShipments" && <VendorShipmentsPage />}
-        {page === "vendorProfile" && <VendorProfilePage />}
-        {page === "vendorSettings" && <VendorSettingsPage />}
-        {page === "vendorHelp" && <VendorHelpCenterPage />}
-        {page === "supplierDashboard" && <SupplierDashboardPage theme={theme} onToggleTheme={toggleTheme} />}
-        {page === "supplierPurchaseOrder" && <SupplierPurchaseOrderPage theme={theme} onToggleTheme={toggleTheme} />}
-        {page === "supplierMaterials" && <SupplierMaterialsPage theme={theme} onToggleTheme={toggleTheme} />}
-        {page === "supplierShipments" && <SupplierShipmentsPage theme={theme} onToggleTheme={toggleTheme} />}
-        {page === "supplierNewShipment" && <SupplierNewShipmentPage theme={theme} onToggleTheme={toggleTheme} />}
-        {page === "supplierVendors" && <SupplierVendorsPage theme={theme} onToggleTheme={toggleTheme} />}
-        {page === "supplierNotifications" && <SupplierNotificationsPage theme={theme} onToggleTheme={toggleTheme} />}
-        {page === "supplierProfile" && <SupplierProfilePage theme={theme} onToggleTheme={toggleTheme} />}
-        {page === "supplierApps" && <SupplierAppsPage theme={theme} onToggleTheme={toggleTheme} />}
-        {page === "supplierSupport" && <SupplierSupportPage theme={theme} onToggleTheme={toggleTheme} />}
-        {page === "supplierSettings" && <SupplierSettingsPage theme={theme} onToggleTheme={toggleTheme} />}
-        {page === "adminDashboard" && <AdminDashboardPage />}
-        {page === "profile" && <ProfilePage isLoggedIn={isLoggedIn} role={session?.role} onLogout={handleLogout} />}
-        {page === "login" && <LoginPage onAuthSuccess={handleAuthSuccess} />}
-        {page === "forgotPassword" && <ForgotPasswordPage />}
-      </Suspense>
+      <ErrorBoundary>
+        <Suspense fallback={<RouteLoading standalone={isStandalonePage} />}>
+          {page === "home" && <HomePage addToCart={(item) => addToCart(item, setCart)} />}
+          {page === "features" && <FeaturesPage />}
+          {page === "shop" && <CatalogPage title="Explore All WoodVerse Collections" subtitle="Browse furniture, wooden gifts, and timber products from verified Sri Lankan vendors." items={catalogProducts} addToCart={(item) => addToCart(item, setCart)} />}
+          {page === "furniture" && <CategoryPage type="furniture" items={catalogProducts} addToCart={(item) => addToCart(item, setCart)} />}
+          {page === "gifts" && <CategoryPage type="gift" items={catalogProducts} addToCart={(item) => addToCart(item, setCart)} />}
+          {page === "productDetails" && <ProductDetailsPage product={selectedProduct} catalogItems={catalogProducts} addToCart={(item) => addToCart(item, setCart)} />}
+          {page === "cart" && <CartPage cart={cart} setCart={setCart} />}
+          {page === "delivery" && <DeliveryPage cart={cart} />}
+          {page === "payment" && <PaymentPage cart={cart} setCart={setCart} catalogItems={catalogProducts} />}
+          {page === "chatbot" && <ChatbotPage />}
+          {page === "seller" && <SellerPage />}
+          {page === "vendorDashboard" && <VendorDashboardPage />}
+          {page === "vendorProducts" && <VendorProductsPage />}
+          {page === "vendorCustomerOrders" && <VendorCustomerOrdersPage />}
+          {page === "vendorQuotations" && <VendorQuotationsPage />}
+          {page === "vendorProduction" && <VendorProductionTrackingPage />}
+          {page === "vendorSuppliers" && <VendorSuppliersPage />}
+          {page === "vendorPurchaseOrders" && <VendorPurchaseOrdersPage />}
+          {page === "vendorInventory" && <VendorInventoryPage />}
+          {page === "vendorWarehouses" && <VendorWarehousesPage />}
+          {page === "vendorShipments" && <VendorShipmentsPage />}
+          {page === "vendorProfile" && <VendorProfilePage />}
+          {page === "vendorSettings" && <VendorSettingsPage />}
+          {page === "vendorHelp" && <VendorHelpCenterPage />}
+          {page === "supplierDashboard" && <SupplierDashboardPage theme={theme} onToggleTheme={toggleTheme} />}
+          {page === "supplierPurchaseOrder" && <SupplierPurchaseOrderPage theme={theme} onToggleTheme={toggleTheme} />}
+          {page === "supplierMaterials" && <SupplierMaterialsPage theme={theme} onToggleTheme={toggleTheme} />}
+          {page === "supplierShipments" && <SupplierShipmentsPage theme={theme} onToggleTheme={toggleTheme} />}
+          {page === "supplierNewShipment" && <SupplierNewShipmentPage theme={theme} onToggleTheme={toggleTheme} />}
+          {page === "supplierVendors" && <SupplierVendorsPage theme={theme} onToggleTheme={toggleTheme} />}
+          {page === "supplierNotifications" && <SupplierNotificationsPage theme={theme} onToggleTheme={toggleTheme} />}
+          {page === "supplierProfile" && <SupplierProfilePage theme={theme} onToggleTheme={toggleTheme} />}
+          {page === "supplierApps" && <SupplierAppsPage theme={theme} onToggleTheme={toggleTheme} />}
+          {page === "supplierSupport" && <SupplierSupportPage theme={theme} onToggleTheme={toggleTheme} />}
+          {page === "supplierSettings" && <SupplierSettingsPage theme={theme} onToggleTheme={toggleTheme} />}
+          {page === "adminDashboard" && <AdminDashboardPage />}
+          {page === "profile" && <ProfilePage isLoggedIn={isLoggedIn} role={session?.role} onLogout={handleLogout} />}
+          {page === "login" && <LoginPage onAuthSuccess={handleAuthSuccess} />}
+          {page === "forgotPassword" && <ForgotPasswordPage />}
+          {page === "notFound" && <NotFoundPage />}
+        </Suspense>
+      </ErrorBoundary>
       )}
-      {page !== "chatbot" && !isAuthPage && !isStandalonePage && !isBlocked && <ChatLauncher />}
+      {page !== "chatbot" && !isAuthPage && !isStandalonePage && !isBlocked && <ChatLauncher hideOnMobile={["shop", "furniture", "gifts"].includes(page)} />}
     </div>
   );
 }
@@ -221,10 +262,16 @@ function normalizeCatalogProducts(apiProducts) {
     const fallback = fallbackProducts.find((item) => item.name === product.name || item.id === product.id) || {};
     const quantityAvailable = Number(product.quantityAvailable ?? product.stock_quantity ?? 0);
     const stockType = product.stockType || (quantityAvailable === 0 ? "out" : quantityAvailable <= 4 ? "low" : "in");
+    const apiImage = product.image || product.imageUrl || product.image_url;
+    const hasKnownWebpMatch = apiImage && fallback.image &&
+      apiImage.replace(/\.png$/i, "") === fallback.image.replace(/\.webp$/i, "");
     return {
       ...fallback,
       ...product,
-      id: fallback.id || product.id,
+      // FIX API-002: Keep the UUID as the canonical id used for ordering.
+      // fallback.id is a slug used for in-memory catalog lookups only.
+      id: product.id,
+      slugId: fallback.id || product.id,
       databaseId: product.id,
       name: product.name || fallback.name,
       vendor: product.vendor || product.vendor_name || fallback.vendor || "WoodVerse Vendor",
@@ -233,7 +280,7 @@ function normalizeCatalogProducts(apiProducts) {
       stock: product.stock || (stockType === "out" ? "Out of Stock" : stockType === "low" ? `Low Stock (${quantityAvailable})` : "In Stock"),
       stockType,
       tags: fallback.tags || [product.material, product.category].filter(Boolean),
-      image: product.image || product.imageUrl || product.image_url || fallback.image,
+      image: hasKnownWebpMatch ? fallback.image : apiImage || fallback.image,
       category: product.category || fallback.category || "furniture",
       room: fallback.room || product.room || (product.category === "gift" ? "Gift Sets" : "Living"),
       featured: fallback.featured || index + 1,
@@ -246,9 +293,10 @@ function normalizeCatalogProducts(apiProducts) {
 function addToCart(product, setCart) {
   if (product.stockType === "out") return;
   setCart((items) => {
-    const existing = items.find((item) => item.id === product.id);
+    // Check by UUID (product.id) or legacy slug (product.slugId) for backward compatibility
+    const existing = items.find((item) => item.id === product.id || item.id === product.slugId);
     if (existing) {
-      return items.map((item) => (item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item));
+      return items.map((item) => (item.id === product.id || item.id === product.slugId ? { ...item, quantity: item.quantity + 1 } : item));
     }
     return [...items, { ...product, quantity: 1 }];
   });

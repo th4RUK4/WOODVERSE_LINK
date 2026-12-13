@@ -19,11 +19,15 @@ function toProductRef(product) {
 
 // Adds the reference when it is missing and removes it when it is present. Returns
 // whether the product is in the list after the toggle.
+function matchesProduct(storedItem, product) {
+  return storedItem.id === product.id || storedItem.id === product.slugId;
+}
+
 function toggleStoredProduct(storageKey, product) {
   const items = getStoredList(storageKey);
-  const exists = items.some((item) => item.id === product.id);
+  const exists = items.some((item) => matchesProduct(item, product));
   const next = exists
-    ? items.filter((item) => item.id !== product.id)
+    ? items.filter((item) => !matchesProduct(item, product))
     : [toProductRef(product), ...items];
   saveStoredList(storageKey, next);
   return !exists;
@@ -33,8 +37,9 @@ export function getWishlist() {
   return getStoredList(wishlistStorageKey);
 }
 
-export function isWishlisted(productId) {
-  return getStoredList(wishlistStorageKey).some((item) => item.id === productId);
+export function isWishlisted(productId, slugId) {
+  const items = getStoredList(wishlistStorageKey);
+  return items.some((item) => item.id === productId || (slugId && item.id === slugId));
 }
 
 export function toggleWishlist(product) {
@@ -45,8 +50,9 @@ export function getRestockAlerts() {
   return getStoredList(restockAlertsStorageKey);
 }
 
-export function isRestockAlerted(productId) {
-  return getStoredList(restockAlertsStorageKey).some((item) => item.id === productId);
+export function isRestockAlerted(productId, slugId) {
+  const items = getStoredList(restockAlertsStorageKey);
+  return items.some((item) => item.id === productId || (slugId && item.id === slugId));
 }
 
 export function toggleRestockAlert(product) {

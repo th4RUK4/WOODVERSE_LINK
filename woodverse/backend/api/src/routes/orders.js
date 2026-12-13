@@ -1,170 +1,196 @@
 import { Router } from "express";
 import { databaseConfigured, query } from "../db.js";
-import { buildFulfillmentPlan } from "../utils/helpers.js";
-import { catalogProducts, orders } from "../data/memory.js";
-import { currentTime, DELIVERY_FEE, ASSURANCE_FEE, parseOrderItems, uuidPattern } from "../utils/helpers.js";
+import { asyncHandler } from "../utils/helpers.js";
 import { authenticateToken, authorizeRoles } from "../middleware/auth.js";
+import { placeOrder, getOrders, getOrderById, updateOrderStatus } from "../modules/order-intake/index.js";
+import { createSocketIONotificationAdapter } from "../modules/order-intake/notification-adapter.js";
+import { buildFulfillmentPlan, parseOrderItems, uuidPattern } from "../modules/order-intake/fulfillment.js";
+import ProductDAO from "../dao/ProductDAO.js";
+import VendorDAO from "../dao/VendorDAO.js";
+import {
+  InvalidItemsError,
+  MultiVendorNotSupportedError,
+  ProductNotFoundError,
+  UnauthorizedOrderAccessError,
+  VendorNotFoundError,
+} from "../modules/order-intake/errors.js";
 
 export const ordersRouter = Router();
 
-ordersRouter.post("/api/orders/evaluate-stock", authenticateToken, (request, response) => {
-  const plan = buildFulfillmentPlan(request.body.items || [], catalogProducts);
-  response.json({
-    requiresVendorApproval: plan.some((item) => item.vendorApprovalRequired),
-    productionTrackingRequired: plan.some((item) => item.decision === "manufacture"),
-    fulfillmentPlan: plan,
-  });
-});
-
-// The order total and the acting customer are decided here, never by the browser.
-// The client may only say "which products, how many".
-ordersRouter.post("/api/orders", authenticateToken, authorizeRoles("customer", "vendor", "admin"), async (request, response) => {
-  if (!databaseConfigured) {
-    return response.status(503).json({ error: "PostgreSQL is not configured, so orders cannot be placed." });
-  }
-
-  const parsed = parseOrderItems(request.body.items);
-  if (parsed.error) {
-    return response.status(400).json({ error: parsed.error });
-  }
-  const items = parsed.items;
-
-  try {
-    const productResult = await query(
-      `SELECT p.id, p.name, p.price, p.stock_quantity, p.vendor_id, v.business_name AS vendor
-       FROM products p
-       JOIN vendors v ON v.id = p.vendor_id
-       WHERE p.id = ANY($1::uuid[])`,
-      [items.map((item) => item.id)]
-    );
-    const productsById = new Map(productResult.rows.map((row) => [String(row.id), row]));
-
-    const unknown = items.filter((item) => !productsById.has(item.id));
-    if (unknown.length > 0) {
-      return response.status(400).json({ error: `Unknown product: ${unknown[0].id}. Refresh the catalog and try again.` });
+// POST /api/orders - Place a new order
+ordersRouter.post(
+  "/api/orders",
+  authenticateToken,
+  authorizeRoles("customer", "vendor", "admin"),
+  asyncHandler(async (request, response) => {
+    if (!databaseConfigured) {
+      return response.status(503).json({ error: "PostgreSQL is not configured." });
     }
 
-    let subtotal = 0;
-    const vendorIds = new Set();
-    const fulfillmentPlan = items.map((item) => {
-      const product = productsById.get(item.id);
-      const unitPrice = Number(product.price);
-      const lineTotal = Math.round(unitPrice * item.quantity * 100) / 100;
-      subtotal += lineTotal;
-      vendorIds.add(String(product.vendor_id));
+    const items = request.body.items;
+    if (!Array.isArray(items) || items.length === 0) {
+      throw new InvalidItemsError("An order needs at least one item.");
+    }
 
-      const available = Number(product.stock_quantity);
-      const manufactureRequired = available < item.quantity;
-
-      return {
-        id: String(product.id),
-        name: product.name,
-        vendor: product.vendor,
-        quantity: item.quantity,
-        unitPrice,
-        lineTotal,
-        available,
-        stock: available > 0 ? (available <= 4 ? `Low Stock (${available})` : "In Stock") : "Out of Stock",
-        decision: manufactureRequired ? "manufacture" : "stock",
-        vendorApprovalRequired: manufactureRequired,
-        nextStep: manufactureRequired
-          ? "Vendor must approve before production tracking starts."
-          : "Reserve stock and prepare delivery.",
-        reason: manufactureRequired
-          ? `Only ${available} in stock, ${item.quantity} requested.`
-          : "Requested quantity is available in stock.",
-      };
-    });
-
-    const delivery = items.length > 0 ? DELIVERY_FEE : 0;
-    const assurance = items.length > 0 ? ASSURANCE_FEE : 0;
-    const total = Math.round((subtotal + delivery + assurance) * 100) / 100;
-    const requiresManufacturing = fulfillmentPlan.some((item) => item.vendorApprovalRequired);
-
-    const result = await query(
-      `INSERT INTO orders (customer_id, vendor_id, status, total_amount, requires_manufacturing, fulfillment_plan, shipping_address)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
-       RETURNING *`,
-      [
-        request.user.id,
-        vendorIds.size === 1 ? [...vendorIds][0] : null,
-        requiresManufacturing ? "vendor_approval" : "processing",
-        total,
-        requiresManufacturing,
-        JSON.stringify(fulfillmentPlan),
-        JSON.stringify(request.body.shippingAddress || {}),
-      ]
-    );
-
-    const created = result.rows[0];
-    orders.unshift({
-      id: created.id,
-      customer: request.user.fullName,
-      status: requiresManufacturing ? "Vendor Approval" : "Processing",
-      requiresVendorApproval: requiresManufacturing,
-      createdAt: created.created_at,
-    });
-
-    if (request.io) {
-      const rooms = new Set(["woodverse-notifications"]);
-      if (created.customer_id) rooms.add(`customer:${created.customer_id}:notifications`);
-      if (created.vendor_id) {
-        const vendorUserResult = await query("SELECT user_id FROM vendors WHERE id = $1", [created.vendor_id]);
-        const vendorUserId = vendorUserResult.rows[0]?.user_id;
-        if (vendorUserId) rooms.add(`vendor:${vendorUserId}:notifications`);
+    const catalogProducts = [];
+    for (const item of items) {
+      const productId = String(item?.id || item?.productId || "").trim();
+      if (!uuidPattern.test(productId)) {
+        throw new InvalidItemsError("Each item must reference a valid product id.");
       }
+      const product = await ProductDAO.findById(productId);
+      if (!product) throw new InvalidItemsError(`Product not found: ${productId}`);
+      if (product.status && product.status !== "published" && request.user.role !== "admin") {
+        throw new ProductNotFoundError(productId);
+      }
+      catalogProducts.push(product);
+    }
 
-      for (const room of rooms) {
-        request.io.to(room).emit("notification:event", {
-          id: `notice-${Date.now()}`,
-          audience: "Vendor",
-          source: "WoodVerse API",
-          title: requiresManufacturing ? "Order needs vendor approval" : "New stock order",
-          message: requiresManufacturing
-            ? `Order ${created.id} has items that must be manufactured before delivery.`
-            : `Order ${created.id} can be fulfilled from stock.`,
-          time: currentTime(),
-        });
+    const vendorIds = [...new Set(catalogProducts.map((product) => product.vendor_id).filter(Boolean))];
+    if (vendorIds.length === 0) {
+      throw new VendorNotFoundError("The selected products do not belong to a vendor.");
+    }
+    if (vendorIds.length > 1) {
+      throw new MultiVendorNotSupportedError();
+    }
+
+    if (request.user.role === "vendor") {
+      const actingVendor = await VendorDAO.findByUserId(request.user.id);
+      if (!actingVendor || String(actingVendor.id) !== String(vendorIds[0])) {
+        throw new UnauthorizedOrderAccessError("You can only place orders for your own catalog.");
       }
     }
 
-    return response.status(201).json({
-      order: created,
-      requiresVendorApproval: requiresManufacturing,
-      productionTrackingRequired: requiresManufacturing,
-      fulfillmentPlan,
-      pricing: { subtotal, delivery, assurance, total },
-    });
-  } catch (error) {
-    return response.status(500).json({ error: error.message });
-  }
-});
+    if (request.user.role === "admin" && request.body.vendorId) {
+      if (String(request.body.vendorId) !== String(vendorIds[0])) {
+        throw new UnauthorizedOrderAccessError("The supplied vendor does not match the selected products.");
+      }
+    }
 
-ordersRouter.get("/api/orders", authenticateToken, authorizeRoles("admin", "vendor", "customer"), async (request, response) => {
-  if (!databaseConfigured) return response.json({ orders });
-  // The customer name is joined in rather than looked up per row in the browser, so
-  // a vendor never has to read the users table to label an order.
-  const selectOrders = `
-    SELECT o.*, u.full_name AS customer_name, v.business_name AS vendor_name
-    FROM orders o
-    LEFT JOIN users u ON u.id = o.customer_id
-    LEFT JOIN vendors v ON v.id = o.vendor_id
-  `;
-  try {
+    const vendorId = vendorIds[0];
+
+    // Place order using OrderIntake
     let result;
-    if (request.user.role === "customer") {
-      result = await query(`${selectOrders} WHERE o.customer_id = $1 ORDER BY o.created_at DESC`, [request.user.id]);
-    } else if (request.user.role === "vendor") {
-      const vendorResult = await query("SELECT id FROM vendors WHERE user_id = $1", [request.user.id]);
-      const vendorId = vendorResult.rows[0]?.id;
-      // A vendor with no vendor row yet sees nothing rather than everyone's orders.
-      if (!vendorId) return response.json({ orders: [] });
-      result = await query(`${selectOrders} WHERE o.vendor_id = $1 ORDER BY o.created_at DESC`, [vendorId]);
-    } else {
-      result = await query(`${selectOrders} ORDER BY o.created_at DESC`);
+    try {
+      result = await placeOrder({
+        user: request.user,
+        vendorId,
+        items: request.body.items,
+        shippingAddress: request.body.shippingAddress,
+        catalogProducts,
+      });
+    } catch (error) {
+      return response.status(error.statusCode || error.status || 400).json({ error: error.message });
     }
-    response.json({ orders: result.rows });
-  } catch (error) {
-    response.status(500).json({ error: error.message });
-  }
-});
+
+    // Emit notification via adapter
+    const notificationAdapter = createSocketIONotificationAdapter(request.io, query);
+    await notificationAdapter.notifyOrderPlaced({
+      type: 'order.placed',
+      orderId: result.orderId,
+      customerId: result.userId || request.user.id,
+      vendorId,
+      requiresManufacturing: result.requiresVendorApproval,
+      items: request.body.items,
+    });
+
+    response.status(201).json(result);
+  })
+);
+
+// GET /api/orders - List orders
+ordersRouter.get(
+  "/api/orders",
+  authenticateToken,
+  asyncHandler(async (request, response) => {
+    if (!databaseConfigured) {
+      return response.status(503).json({ error: "PostgreSQL is not configured." });
+    }
+
+    const result = await getOrders(request.user, request.query);
+    const payload = {
+      data: result.data || [],
+      meta: result.meta || { total: (result.data || []).length, page: 1, limit: 20, pages: 1 },
+    };
+    // Backward-compatible alias for existing clients.
+    payload.orders = payload.data;
+    response.json(payload);
+  })
+);
+
+ordersRouter.get(
+  "/api/orders/:id",
+  authenticateToken,
+  asyncHandler(async (request, response) => {
+    if (!databaseConfigured) {
+      return response.status(503).json({ error: "PostgreSQL is not configured." });
+    }
+
+    const result = await getOrderById(request.user, request.params.id);
+    response.json(result);
+  })
+);
+
+ordersRouter.patch(
+  "/api/orders/:id/status",
+  authenticateToken,
+  authorizeRoles("vendor", "admin"),
+  asyncHandler(async (request, response) => {
+    if (!databaseConfigured) {
+      return response.status(503).json({ error: "PostgreSQL is not configured." });
+    }
+
+    const status = request.body.status;
+    if (!status) {
+      return response.status(400).json({ error: "status is required." });
+    }
+
+    try {
+      const order = await updateOrderStatus(request.user, request.params.id, status);
+      return response.json({ order });
+    } catch (error) {
+      return response.status(error.statusCode || error.status || 400).json({ error: error.message });
+    }
+  })
+);
+
+// POST /api/orders/evaluate-stock - Evaluate stock without placing order
+ordersRouter.post(
+  "/api/orders/evaluate-stock",
+  authenticateToken,
+  asyncHandler(async (request, response) => {
+    if (!databaseConfigured) {
+      return response.status(503).json({ error: "PostgreSQL is not configured." });
+    }
+
+    if (!Array.isArray(request.body.items) || request.body.items.length === 0) {
+      throw new InvalidItemsError("An order needs at least one item.");
+    }
+
+    const vendorIds = new Set();
+    const catalogProducts = [];
+    for (const item of request.body.items) {
+      const product = await ProductDAO.findById(String(item?.id || item?.productId || ""));
+      if (!product) throw new ProductNotFoundError(String(item?.id || item?.productId || ""));
+      catalogProducts.push(product);
+      vendorIds.add(product.vendor_id);
+    }
+    if (vendorIds.size > 1) throw new MultiVendorNotSupportedError();
+    if (vendorIds.size === 1 && request.user.role === "vendor") {
+      const actingVendor = await VendorDAO.findByUserId(request.user.id);
+      if (!actingVendor || String(actingVendor.id) !== String([...vendorIds][0])) {
+        throw new UnauthorizedOrderAccessError("You can only evaluate stock for your own catalog.");
+      }
+    }
+
+    const { items } = parseOrderItems(request.body.items);
+    const fulfillmentPlan = buildFulfillmentPlan(items, catalogProducts);
+    const requiresVendorApproval = fulfillmentPlan.some((item) => item.vendorApprovalRequired);
+
+    response.json({
+      requiresVendorApproval,
+      productionTrackingRequired: requiresVendorApproval,
+      fulfillmentPlan,
+    });
+  })
+);

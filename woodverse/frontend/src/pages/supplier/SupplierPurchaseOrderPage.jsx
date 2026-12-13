@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   Building2,
   CalendarCheck,
@@ -46,7 +46,7 @@ export function SupplierPurchaseOrderPage({ theme, onToggleTheme }) {
     setNotes((items) => [
       ...items,
       {
-        author: "John Doe (Logistics Mgr)",
+        author: "Demo Manager (Logistics Mgr)",
         time: "Just now",
         text: noteInput.trim(),
       },
@@ -61,7 +61,7 @@ export function SupplierPurchaseOrderPage({ theme, onToggleTheme }) {
         <SupplierSidebar active="Purchase Orders" onUnavailable={(label) => setNotice(`${label} section will be available soon.`)} />
 
         <section className="min-w-0">
-          <header className="flex min-h-20 items-center justify-between gap-5 border-b border-[#cfd4cf] bg-[#fbf8f1]/90 px-6 backdrop-blur dark:border-white/10 dark:bg-[#151d1b]/90 xl:px-8">
+          <header className="flex min-h-16 items-center justify-between gap-3 border-b border-[#cfd4cf] bg-[#fbf8f1]/90 px-6 backdrop-blur dark:border-white/10 dark:bg-[#151d1b]/90 xl:px-8">
             <div className="hidden min-w-0 items-center gap-2 text-sm font-medium text-[#39433f] dark:text-stone-300 md:flex">
               <button onClick={() => navigate("/supplier")} className="hover:text-[#115745] dark:hover:text-emerald-200">Purchase Orders</button>
               <ChevronRight className="h-4 w-4 shrink-0" />
@@ -72,25 +72,25 @@ export function SupplierPurchaseOrderPage({ theme, onToggleTheme }) {
               <input className="min-w-0 flex-1 bg-transparent px-3 outline-none dark:text-stone-100" placeholder="Search orders..." />
             </label>
             <div className="flex shrink-0 items-center gap-3">
-              <button onClick={() => setNotice("Language selector opened.")} className="grid h-10 w-10 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Language">
+              <button onClick={() => setNotice("Language selector opened.")} className="grid h-9 w-9 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Language">
                 <Globe2 className="h-5 w-5" />
               </button>
               <button
                 onClick={onToggleTheme}
-                className="grid h-10 w-10 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]"
+                className="grid h-9 w-9 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]"
                 aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
                 title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
               >
                 {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               </button>
-              <button onClick={() => navigate("/supplier/apps")} className="grid h-10 w-10 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Apps">
+              <button onClick={() => navigate("/supplier/apps")} className="grid h-9 w-9 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Apps">
                 <Grid3X3 className="h-5 w-5" />
               </button>
             </div>
           </header>
 
           <div className="mx-auto grid max-w-[1040px] gap-8 px-6 py-9 xl:px-8">
-            <section className="flex min-w-0 items-start justify-between gap-5 max-md:grid">
+            <section className="flex min-w-0 items-start justify-between gap-3 max-md:grid">
               <div className="min-w-0">
                 <div className="flex min-w-0 flex-wrap items-center gap-3">
                   <h1 className="break-words text-3xl font-extrabold leading-tight text-[#202621] dark:text-stone-100">Order PO-8921</h1>
@@ -108,9 +108,9 @@ export function SupplierPurchaseOrderPage({ theme, onToggleTheme }) {
               {notice}
             </div>
 
-            <section className="rounded-lg border border-[#cbd2cd] bg-[#fbf8f1] p-6 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
+            <section className="rounded-lg border border-[#cbd2cd] bg-[#fbf8f1] p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
               <div className="relative grid grid-cols-4 gap-4 max-sm:grid-cols-2">
-                <span className="absolute left-[12%] right-[12%] top-5 hidden h-px bg-[#c8d1ca] dark:bg-white/10 sm:block" />
+                <span className="absolute left-[12%] right-[12%] top-3 hidden h-px bg-[#c8d1ca] dark:bg-white/10 sm:block" />
                 {timeline.map((step) => {
                   const Icon = step.icon;
                   return (
@@ -126,16 +126,16 @@ export function SupplierPurchaseOrderPage({ theme, onToggleTheme }) {
               </div>
             </section>
 
-            <section className="grid grid-cols-[minmax(0,1fr)_304px] gap-6 max-xl:grid-cols-1">
-              <div className="grid gap-6">
-                <article className="rounded-lg border border-[#cbd2cd] bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
+            <section className="grid grid-cols-[minmax(0,1fr)_304px] gap-4 max-xl:grid-cols-1">
+              <div className="grid gap-4">
+                <article className="rounded-lg border border-[#cbd2cd] bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
                   <div className="mb-6 flex items-center gap-2 border-b border-[#dedbd3] pb-5 dark:border-white/10">
                     <Layers className="h-5 w-5 text-[#115745] dark:text-emerald-200" />
                     <h2 className="text-2xl font-extrabold text-[#202621] dark:text-stone-100">Timber Specifications</h2>
                   </div>
 
                   <div className="grid grid-cols-[96px_minmax(0,1fr)_130px_130px] gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
-                    <img className="h-24 w-24 rounded-md border border-[#d8d7d0] object-cover dark:border-white/10" src="/assets/product-walnut-task-table.png" alt="Grade-A teak grain" />
+                    <img className="h-24 w-24 rounded-md border border-[#d8d7d0] object-cover dark:border-white/10" src="/assets/product-walnut-task-table.webp" alt="Grade-A teak grain" />
                     <div className="min-w-0">
                       <p className="text-xs font-extrabold uppercase tracking-wide text-[#4d5651] dark:text-stone-400">Wood Type & Grade</p>
                       <h3 className="mt-2 text-3xl font-extrabold leading-tight text-[#202621] dark:text-stone-100">Grade-A Teak</h3>
@@ -145,7 +145,7 @@ export function SupplierPurchaseOrderPage({ theme, onToggleTheme }) {
                     <SpecBox label="Moisture Content" value="< 12%" />
                   </div>
 
-                  <div className="mt-6 overflow-hidden rounded-md border border-[#cbd2cd] dark:border-white/10">
+                  <div className="mt-3 overflow-hidden rounded-md border border-[#cbd2cd] dark:border-white/10">
                     <div className="grid grid-cols-[1.2fr_.7fr_.8fr_.8fr] bg-[#e9e5dc] text-sm font-extrabold uppercase text-[#4d5651] dark:bg-[#202b28] dark:text-stone-300 max-sm:hidden">
                       <span className="px-4 py-4">Description</span>
                       <span className="px-4 py-4">Dimensions (cm)</span>
@@ -158,14 +158,14 @@ export function SupplierPurchaseOrderPage({ theme, onToggleTheme }) {
                       <span className="px-4 py-6 text-right max-sm:text-left">LKR 42,500 / m3</span>
                       <strong className="px-4 py-6 text-right text-[#202621] dark:text-stone-100 max-sm:text-left">LKR 6,375,000</strong>
                     </div>
-                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 bg-[#f1eee7] px-4 py-7 dark:bg-[#202b28]">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 bg-[#f1eee7] px-4 py-7 dark:bg-[#202b28]">
                       <strong className="justify-self-end text-lg dark:text-stone-200">Grand Total</strong>
                       <strong className="text-right text-2xl leading-tight text-[#115745] dark:text-emerald-200">LKR<br />6,375,000</strong>
                     </div>
                   </div>
                 </article>
 
-                <article className="rounded-lg border border-[#cbd2cd] bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
+                <article className="rounded-lg border border-[#cbd2cd] bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
                   <div className="mb-5 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-2">
                       <FileText className="h-5 w-5 text-[#115745] dark:text-emerald-200" />
@@ -175,7 +175,7 @@ export function SupplierPurchaseOrderPage({ theme, onToggleTheme }) {
                   </div>
                   <div className="grid gap-4">
                     {notes.map((note, index) => (
-                      <article key={`${note.author}-${index}`} className="border-l-4 border-[#115745] bg-[#f4f0e8] p-5 dark:bg-[#202b28]">
+                      <article key={`${note.author}-${index}`} className="border-l-4 border-[#115745] bg-[#f4f0e8] p-3 dark:bg-[#202b28]">
                         <div className="flex justify-between gap-4 max-sm:grid">
                           <strong className="text-[#202621] dark:text-stone-100">{note.author}</strong>
                           <span className="text-sm text-[#68716c] dark:text-stone-400">{note.time}</span>
@@ -193,7 +193,7 @@ export function SupplierPurchaseOrderPage({ theme, onToggleTheme }) {
                 </article>
               </div>
 
-              <aside className="grid h-fit gap-6">
+              <aside className="grid h-fit gap-4">
                 <OrderSideCard icon={CalendarCheck} title="Delivery Schedule">
                   <p className="text-xs font-extrabold uppercase tracking-wide text-[#4d5651] dark:text-stone-400">Required Delivery Date</p>
                   <div className="mt-3 flex items-center gap-2 text-[#115745] dark:text-emerald-200">
@@ -201,7 +201,7 @@ export function SupplierPurchaseOrderPage({ theme, onToggleTheme }) {
                     <strong className="text-3xl leading-tight">Nov 15, 2023</strong>
                   </div>
                   <p className="mt-2 text-sm text-[#d58a1b]">21 days remaining</p>
-                  <div className="mt-6 border-t border-[#dedbd3] pt-5 dark:border-white/10">
+                  <div className="mt-3 border-t border-[#dedbd3] pt-5 dark:border-white/10">
                     <p className="text-xs font-extrabold uppercase tracking-wide text-[#4d5651] dark:text-stone-400">Delivery Location</p>
                     <div className="mt-3 grid grid-cols-[22px_minmax(0,1fr)] gap-2">
                       <MapPin className="h-5 w-5 text-[#68716c] dark:text-stone-400" />
@@ -218,10 +218,10 @@ export function SupplierPurchaseOrderPage({ theme, onToggleTheme }) {
                       <span className="text-xs uppercase text-[#68716c] dark:text-stone-400">Customer ID: CUST-0492</span>
                     </div>
                   </div>
-                  <div className="mt-5 grid gap-3 border-t border-[#dedbd3] pt-5 text-sm dark:border-white/10">
-                    <ContactRow icon={UserRound} text="Amara Silva (Procurement)" />
-                    <ContactRow icon={Mail} text="amara@silvawoodworks.lk" />
-                    <ContactRow icon={Phone} text="+94 11 234 5678" />
+                  <div className="mt-3 grid gap-3 border-t border-[#dedbd3] pt-5 text-sm dark:border-white/10">
+                    <ContactRow icon={UserRound} text="Demo User (Procurement)" />
+                    <ContactRow icon={Mail} text="user@woodverse.example" />
+                    <ContactRow icon={Phone} text="+94 11 000 0001" />
                   </div>
                 </OrderSideCard>
 
@@ -257,7 +257,7 @@ export function SpecBox({ label, value }) {
 
 export function OrderSideCard({ icon: Icon, title, children }) {
   return (
-    <article className="rounded-lg border border-[#cbd2cd] bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
+    <article className="rounded-lg border border-[#cbd2cd] bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
       <div className="mb-6 flex items-center gap-2">
         <Icon className="h-5 w-5 text-[#115745] dark:text-emerald-200" />
         <h2 className="text-2xl font-extrabold text-[#202621] dark:text-stone-100">{title}</h2>
@@ -275,3 +275,4 @@ export function ContactRow({ icon: Icon, text }) {
     </p>
   );
 }
+

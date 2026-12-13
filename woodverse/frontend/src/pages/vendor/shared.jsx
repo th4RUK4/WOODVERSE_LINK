@@ -1,4 +1,4 @@
-import {
+﻿import {
   X,
 } from "lucide-react";
 
@@ -12,7 +12,7 @@ export function ModalShell({ title, subtitle, children, onClose, size = "normal"
             <h2 className="text-xl font-semibold text-[#202621]">{title}</h2>
             <p className="mt-1 text-sm text-[#66716b]">{subtitle}</p>
           </div>
-          <button onClick={onClose} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f3eee6] text-[#3d4541] transition hover:bg-[#e3ddd2]" aria-label="Close">
+          <button onClick={onClose} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#f3eee6] text-[#3d4541] transition hover:bg-[#e3ddd2]" aria-label="Close">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -30,7 +30,7 @@ export function SettingsInput({ label, value, onChange, type = "text" }) {
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-11 rounded-lg border border-[#c4cbc7] bg-white px-3 font-semibold outline-none transition focus:border-[#115745]"
+        className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-3 font-semibold outline-none transition focus:border-[#115745]"
       />
     </label>
   );
@@ -58,3 +58,4 @@ export function OrderInfo({ label, value }) {
     </div>
   );
 }
+
