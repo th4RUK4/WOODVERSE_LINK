@@ -38,6 +38,16 @@ import { ProductCard } from "../../components/ProductCard";
 import { TestimonialMarquee } from "../../components/TestimonialMarquee";
 import { vendors } from "../../data/catalog";
 
+const traditionalTools = [
+  ["Adze", "වෑය", "wēya", "Its blade sits across the handle and shaves wood from beams and other large pieces of timber."],
+  ["Axe", "පොරව", "porawa", "Used to chop, split, and roughly shape timber."],
+  ["Hand saw", "අත් කියත", "ath kiyatha", "Cuts boards and beams to size."],
+  ["Wood chisel", "නියන", "niyana", "Cuts slots for joints and shapes carved details."],
+  ["Hand plane", "යත්ත", "yaththa", "Removes thin shavings to flatten board faces and straighten edges."],
+  ["Hand drill", "අත් බුරුමය", "ath burumaya", "Bores holes for wooden pegs and other fastenings."],
+  ["Wooden mallet", "ලී මිටිය", "lī mitiya", "Taps chisels and seats wooden joints."],
+];
+
 export function HomePage({ addToCart }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activePreview, setActivePreview] = useState(0);
@@ -111,8 +121,45 @@ export function HomePage({ addToCart }) {
       </section>
 
       <section id="about" className="scroll-mt-24 page-shell grid gap-12 py-24 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
-        <div><span className="eyebrow">About WoodVerse</span><h2 className="text-4xl font-extrabold leading-tight sm:text-5xl">A better way to move ideas from timber to home.</h2><p className="mt-5 text-lg leading-relaxed text-[#5b6b64] dark:text-stone-300">We are building the operating layer for modern woodcraft. Customers discover honest products, vendors get the tools to fulfill and manufacture confidently, and suppliers know exactly where materials are needed.</p><button onClick={() => navigate("/shop")} className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-lg bg-[#1c614f] px-5 font-extrabold text-white shadow-lg transition hover:-translate-y-1">Explore the marketplace <ArrowRight className="h-4 w-4" /></button></div>
+        <div>
+          <span className="eyebrow">About WoodVerse</span>
+          <h2 className="text-4xl font-extrabold leading-tight sm:text-5xl">A better way to move ideas from timber to home.</h2>
+          <p className="mt-5 text-lg leading-relaxed text-[#5b6b64] dark:text-stone-300">
+            We are building the operating layer for modern woodcraft. Customers discover honest products, vendors get the tools to fulfill and manufacture confidently, and suppliers know exactly where materials are needed.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <button onClick={() => navigate("/shop")} className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-[#1c614f] px-5 font-extrabold text-white shadow-lg transition hover:-translate-y-1">
+              Explore the marketplace <ArrowRight className="h-4 w-4" />
+            </button>
+            <a href="#traditional-tools" className="inline-flex min-h-12 items-center font-bold text-[#1c614f] underline underline-offset-4 dark:text-emerald-200">
+              Explore traditional tools
+            </a>
+          </div>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2"><article className="rounded-2xl border border-white/80 bg-white/70 p-6 shadow-xl shadow-[#183e3320] backdrop-blur dark:border-white/10 dark:bg-white/5"><Zap className="h-7 w-7 text-[#c98e53]" /><h3 className="mt-5 text-xl font-extrabold">Mission</h3><p className="mt-2 leading-relaxed text-[#5b6b64] dark:text-stone-300">Make sustainable, locally crafted furniture easier to discover, produce, and deliver.</p></article><article className="mt-8 rounded-2xl border border-white/80 bg-[#e1eee5] p-6 shadow-xl shadow-[#183e3320] dark:border-white/10 dark:bg-[#1e342b]"><Users className="h-7 w-7 text-[#1c614f] dark:text-emerald-200" /><h3 className="mt-5 text-xl font-extrabold">Vision</h3><p className="mt-2 leading-relaxed text-[#5b6b64] dark:text-stone-300">A transparent woodcraft ecosystem where every partner can grow with confidence.</p></article></div>
+      </section>
+
+      <section id="traditional-tools" aria-labelledby="traditional-tools-title" className="scroll-mt-24 border-t border-[#dce5df] bg-[#edf3ee] py-20 dark:border-white/10 dark:bg-[#14221d]">
+        <div className="page-shell">
+          <h2 id="traditional-tools-title" className="text-3xl font-extrabold leading-tight sm:text-4xl">Traditional Sri Lankan Woodworking Tools</h2>
+          <p className="mt-4 max-w-2xl leading-relaxed text-[#5b6b64] dark:text-stone-300">
+            Sri Lankan carpenters used hand tools like these to make doors, window frames, furniture, and carved pillars.
+          </p>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {traditionalTools.map(([name, sinhala, romanization, description]) => (
+              <li key={name} className="rounded-2xl border border-[#dce5df] bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/5">
+                <h3 className="text-lg font-extrabold">{name}</h3>
+                <p className="mt-1 text-sm font-semibold text-[#1c614f] dark:text-emerald-200">
+                  <span lang="si">{sinhala}</span> ({romanization})
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-[#5b6b64] dark:text-stone-300">{description}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 max-w-2xl text-sm leading-relaxed text-[#5b6b64] dark:text-stone-300">
+            The carved timber pillars and brackets at Embekke Devalaya near Kandy show the detail of historic Sri Lankan woodcarving.
+          </p>
+        </div>
       </section>
 
       <section id="services" className="scroll-mt-24 border-y border-[#dce5df] bg-white py-20 dark:border-white/10 dark:bg-[#101714]"><div className="page-shell"><SectionHeading title="One platform for customers" subtitle="Browse woodcraft products, track orders, and move from discovery to delivery in one connected flow." /><div className="grid gap-5 lg:grid-cols-1">{[[UserRound, "Customers", "Discover verified furniture, place orders, and follow every step through production and delivery.", "/shop", "Browse marketplace"]].map(([Icon, title, detail, href, action]) => <article key={title} className="group grid gap-5 rounded-2xl border border-[#dce5df] bg-[#f7f8f5] p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-white/5"><span className="grid h-12 w-12 place-items-center rounded-xl bg-[#dbeee3] text-[#1c614f] transition group-hover:bg-[#1c614f] group-hover:text-white dark:bg-[#29483b] dark:text-emerald-100"><Icon className="h-6 w-6" /></span><div><h3 className="text-xl font-extrabold">{title}</h3><p className="mt-3 text-sm leading-relaxed text-[#65736c] dark:text-stone-300">{detail}</p></div><button onClick={() => navigate(href)} className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-[#1c614f] px-4 text-sm font-extrabold text-white">{action}<ArrowRight className="h-4 w-4" /></button></article>)}</div></div></section>
